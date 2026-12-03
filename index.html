@@ -228,6 +228,8 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
 .pjd-body h3{font:500 12.5px "JetBrains Mono",monospace;color:var(--teal2);margin-bottom:6px}
 .pjd-body p{margin:0;color:#d6dfe0;font-size:15.5px;line-height:1.6}
 .pjd-body .plinks{margin-top:16px}
+.pjd-body .plinks:empty{display:none}
+.pjd-body section:last-of-type{border-bottom:0}
 .pj h3 button{all:unset;cursor:pointer}
 .pj h3 button:hover,.pj h3 button:focus-visible{color:var(--teal2);text-decoration:underline;text-underline-offset:4px}
 .plinks button.det{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;font:600 13.5px Inter,sans-serif;border:1px solid var(--teal);background:rgba(95,183,189,.1);color:var(--teal2);cursor:pointer}
@@ -554,24 +556,30 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
  {
   "id": "meridian-ai",
   "name": "Meridian AI",
-  "kind": "Independent · In development",
-  "status": "In development",
+  "kind": "Independent · B2B procurement",
+  "status": "Completed",
   "logo": "globe",
-  "desc": "A production AI application being built end to end, from retrieval to agents to deployment.",
+  "desc": "An AI-native B2B marketplace where AI agents handle sourcing, negotiation, supplier checks and shipment tracking for business buyers.",
   "stack": [],
   "links": [],
-  "source": "manual"
+  "source": "manual",
+  "what": "An AI-native B2B marketplace for business buyers and suppliers. AI agents carry a purchase from request for quote to purchase order: finding suppliers, negotiating the deal, checking the supplier and tracking the delivery.",
+  "problem": "Business purchasing is still largely manual. Buyers send quote requests, compare suppliers by hand, go back and forth on price and terms, vet each supplier and chase shipments, which takes a lot of time and makes risks easy to miss.",
+  "helps": "Agents rank suppliers against the buyer's spec and negotiate price, lead time and terms within the buyer's limits, bringing in a person only when it's needed. Every supplier carries a trust score based on compliance and delivery history, shipments are tracked with early alerts for problems, and every recommendation explains its reasoning. Orders, payments and support all happen in the same place."
  },
  {
   "id": "claimpilot",
   "name": "ClaimPilot",
-  "kind": "Team project · Auto claims",
-  "status": "In development",
+  "kind": "Team project · Auto insurance claims",
+  "status": "Completed",
   "logo": "claim",
-  "desc": "A team project automating auto-insurance claims processing, built and tested only on synthetic data.",
+  "desc": "An AI claims assistant that helps auto insurers review claims faster and catch possible fraud before paying out.",
   "stack": [],
   "links": [],
-  "source": "manual"
+  "source": "manual",
+  "what": "An AI assistant for auto-insurance claims teams. It reads each submitted claim form and its photos, checks the claim against the customer's policy, and recommends what should happen next.",
+  "problem": "Reviewing auto claims by hand is slow and repetitive. Adjusters have to read forms, look at damage photos, check what the policy covers and work out the payout, all while trying to catch the occasional fraudulent claim.",
+  "helps": "It flags missing information, rates the damage, decides whether the policy covers the loss with the exact policy section cited, calculates the payout and scores fraud risk. Straightforward claims can be approved automatically, while suspicious ones always go to a person. On a 30-claim synthetic test set it handled 21 claims automatically with no wrong approvals and sent all 5 fraud cases to a reviewer."
  }
 ]
 </script>
