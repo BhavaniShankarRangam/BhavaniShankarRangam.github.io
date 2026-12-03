@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhavani Shankar Rangam · AI/ML Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal and senior, cinematic but restrained
+   IDEA: an agent run you travel through: each career chapter is a station on one trace, 2020 to now
+   PICTURE: a fixed 3D world; scrolling flies the camera between nine stations, each built from that chapter's own system
+   COLOUR and TYPE: night slate #070d0f, teal #5fb7bd lead, sand, coral and ice as station accents; Libre Caslon, Inter, JetBrains Mono
+   LAYOUT: glass cards on the left, 3D on the right, timeline rail at the edge, run log bottom-left, search on top */
+:root{color-scheme:dark;--bg:#070d0f;--card:rgba(10,20,23,.72);--ink:#e9eeee;--mute:#9fb0b2;--rule:rgba(255,255,255,.12);--teal:#5fb7bd;--teal2:#7fd0d5;--sand:#d9b25f;--coral:#e0866f;--ice:#8ec5ff;--vio:#a99cff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:12px}
+h3{font-size:17px;font-weight:600;margin:0;line-height:1.35}
+a{color:inherit}
+button{font-family:inherit}
+.mono{font-family:"JetBrains Mono",monospace}
+:focus-visible{outline:2px solid var(--teal2);outline-offset:3px}
+/* world */
+#gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,10,12,.9) 0%,rgba(5,10,12,.62) 36%,rgba(5,10,12,0) 60%),radial-gradient(120% 80% at 50% 120%,rgba(5,10,12,.7),transparent 60%)}
+body.nogl{background:radial-gradient(50% 50% at 75% 40%,#12343a,#070d0f 70%) fixed}
+#labels{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;white-space:nowrap;font:500 12px "JetBrains Mono",monospace;color:var(--c,var(--teal2));padding:3px 8px;border-left:1px solid var(--c,var(--teal2));background:rgba(5,12,14,.55);opacity:0;transition:opacity .4s;will-change:transform}
+.lab b{display:block;font:400 15px "Libre Caslon Text",serif;color:#fff}
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(rgba(5,10,12,.88),rgba(5,10,12,.55));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:8px max(4vw,16px);flex-wrap:wrap}
+.logo{font:400 19px "Libre Caslon Text",serif;text-decoration:none;display:flex;align-items:center;gap:10px;color:#fff}
+.logo i{font-style:normal;width:30px;height:30px;display:grid;place-items:center;background:var(--teal);color:#071012;font:600 12px Inter,sans-serif}
+.links{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+.links a{text-decoration:none;color:var(--mute);font-size:15px;padding:11px 10px;white-space:nowrap;flex:none}
+.links a:hover,.links a.on{color:var(--teal2)}
+.sbtn{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 10px 0 12px;border:1px solid var(--rule);background:rgba(255,255,255,.03);color:var(--mute);font:14px Inter,sans-serif;cursor:pointer;flex:none}
+.sbtn:hover{border-color:var(--teal);color:#fff}
+.sbtn kbd{font:500 12px "JetBrains Mono",monospace;padding:2px 6px;border:1px solid var(--rule);color:var(--mute)}
+.me{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 10px 4px 5px;border:1px solid var(--rule);border-radius:99px;background:rgba(255,255,255,.03);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;flex:none}
+.me:hover{border-color:var(--teal)}
+.av{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;background:#0f8f7e;color:#fff;font:600 14px Inter,sans-serif;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.chev{width:9px;height:9px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:translateY(-2px) rotate(45deg);margin:0 3px}
+/* rail + hud */
+.rail{position:fixed;right:max(2vw,14px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:4px}
+.rail::before{content:"";position:absolute;right:21px;top:22px;bottom:22px;width:1px;background:var(--rule)}
+.rail i{position:absolute;right:21px;top:22px;width:1px;height:0;background:var(--teal)}
+.rail button{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:10px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mute);cursor:pointer}
+.rail button span{position:absolute;right:40px;white-space:nowrap;font:500 12px "JetBrains Mono",monospace;opacity:0;transform:translateX(6px);transition:.25s;pointer-events:none;background:rgba(5,12,14,.8);padding:3px 8px}
+.rail button:hover span,.rail button:focus-visible span,.rail button.on span{opacity:1;transform:none}
+.rail button::after{content:"";width:9px;height:9px;margin-right:17px;border:1px solid var(--mute);background:var(--bg);transform:rotate(45deg);transition:.25s}
+.rail button.on::after{background:var(--teal);border-color:var(--teal);box-shadow:0 0 14px var(--teal)}
+.rail button.on span{color:var(--teal2)}
+.hud{position:fixed;right:max(4vw,16px);bottom:76px;z-index:20;font:12px "JetBrains Mono",monospace;color:var(--mute);pointer-events:none;max-width:min(440px,40vw);text-align:right;padding:8px 12px;background:rgba(5,12,14,.55);border-right:1px solid var(--teal)}
+.hud b{display:block;color:var(--teal2);font-weight:500;letter-spacing:.02em}
+.hud span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* stations */
+main{position:relative;z-index:10}
+.st{min-height:118vh;display:flex;align-items:center;padding:96px max(4vw,16px) 96px}
+.st.tall{min-height:auto;padding-block:22vh}
+.wrap{width:100%;max-width:1280px;margin:0 auto}
+.card{max-width:600px;background:var(--card);border:1px solid var(--rule);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:clamp(22px,3vw,34px);box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+.card.bare{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;padding:0}
+.k{font:500 12.5px "JetBrains Mono",monospace;color:var(--c,var(--teal2));margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap}
+.lead{color:var(--mute);font-size:17px;margin:0}
+/* hero */
+.hero h1{font-size:clamp(44px,6.2vw,78px);color:#fff;margin:6px 0 18px;text-shadow:0 2px 40px rgba(0,0,0,.6)}
+.role{font-size:19px;font-weight:500;color:#fff;margin-bottom:16px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;cursor:pointer}
+.btn.main{background:var(--teal);border-color:var(--teal);color:#071012}
+.btn:hover{background:#fff;color:#071012;border-color:#fff}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:30px;border-top:1px solid var(--rule)}
+.metric{padding:14px 12px 0 0}
+.metric strong{display:block;font:400 clamp(24px,2.6vw,32px)/1.1 "Libre Caslon Text",serif;color:var(--teal2)}
+.metric span{font-size:13px;color:var(--mute);display:block;line-height:1.4;margin-top:4px}
+.panel{margin-top:26px;border:1px solid var(--rule);background:rgba(8,16,18,.6);padding:14px 16px 0}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.pbtn{font:600 13px Inter,sans-serif;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.3);background:none;color:#e9eeee;cursor:pointer}
+.pbtn:hover{border-color:var(--teal);color:var(--teal2)}
+.chaps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chaps button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 6px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.03);color:#c9d6d7;cursor:pointer;transition:.25s}
+.chaps button:hover{border-color:var(--teal);color:#fff}
+.chaps button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#071012}
+.cap{padding:12px 0;min-height:118px}
+.cap h3{font:400 19px/1.25 "Libre Caslon Text",serif;color:#fff;margin-bottom:4px}
+.cap p{margin:0 0 6px;color:var(--mute);font-size:14.5px;line-height:1.5}
+.capS{font:12px "JetBrains Mono",monospace;color:var(--teal2)}
+.cap.swap>*{animation:capin .6s both}
+@keyframes capin{from{opacity:0;transform:translateY(6px)}}
+.bar{height:2px;background:rgba(255,255,255,.12);margin:0 -16px}
+.bar i{display:block;height:100%;width:0;background:var(--teal)}
+.scrollcue{display:inline-flex;align-items:center;gap:10px;margin-top:22px;color:var(--mute);font:12.5px "JetBrains Mono",monospace;text-decoration:none;min-height:44px}
+.scrollcue:hover{color:var(--teal2)}
+.scrollcue i{width:1px;height:26px;background:linear-gradient(var(--teal),transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* approach */
+.method{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin-top:18px}
+.mstep{padding:12px 0;border-top:1px solid var(--rule)}
+.mstep h3{color:var(--teal2);font-size:15px;margin-bottom:2px}
+.mstep p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+/* jobs */
+.job h2{margin-bottom:4px}
+.org{color:var(--c);font-weight:600;font-size:16px;margin-bottom:6px}
+.when{color:var(--mute);font-size:14px;margin-bottom:16px}
+.job ul{margin:0;padding-left:18px;display:grid;gap:9px;font-size:15.5px;color:#d6dfe0}
+.job li::marker{color:var(--c)}
+.wins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.win{border:1px solid var(--rule);padding:10px 12px}
+.win strong{display:block;font:400 22px/1.1 "Libre Caslon Text",serif;color:var(--c)}
+.win span{font-size:12.5px;color:var(--mute);line-height:1.35;display:block;margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tags span{font:12px "JetBrains Mono",monospace;padding:4px 8px;border:1px solid var(--rule);color:var(--mute)}
+/* projects */
+.proj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin-top:14px}
+.pc{display:flex;flex-direction:column;gap:4px;padding:16px 0;border-top:1px solid var(--rule);text-decoration:none;transition:transform .3s}
+.pc .kk{font-size:12.5px;color:var(--mute)}
+.pc h3{font:400 19px/1.25 "Libre Caslon Text",serif;color:#fff;transition:color .25s}
+.pc p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+.pc .go{margin-top:4px;font-size:13.5px;font-weight:600;color:var(--teal2)}
+.pc:hover h3,.pc:focus-visible h3{color:var(--teal2)}
+.pc:hover{transform:translateX(4px)}
+/* skills */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 6px}
+.tabs button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);background:none;color:var(--mute);cursor:pointer}
+.tabs button:hover{color:#fff;border-color:var(--teal)}
+.tabs button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#071012}
+.srow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:16px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.srow h3{font-size:14.5px;color:#fff}
+.srow p{margin:0;color:var(--mute);font-size:14px}
+.hint{font-size:13px;color:var(--mute);margin-top:12px}
+/* ask */
+.ask{border:1px solid var(--rule);background:rgba(5,12,14,.5);margin-top:16px}
+.msgs{height:260px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:90%;font-size:14.5px;padding:9px 13px}
+.m.u{align-self:flex-end;background:var(--teal);color:#071012}
+.m.a{align-self:flex-start;background:rgba(255,255,255,.05);border-left:2px solid var(--teal)}
+.m.a small{display:block;margin-top:6px;color:var(--mute);font:11.5px "JetBrains Mono",monospace}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 12px}
+.sugg button{font:500 13.5px Inter,sans-serif;min-height:36px;padding:0 10px;border:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer}
+.sugg button:hover{border-color:var(--teal);color:var(--teal2)}
+.ask form{display:flex;border-top:1px solid var(--rule)}
+.ask input{flex:1;font:16px Inter,sans-serif;min-height:48px;padding:0 14px;border:0;background:transparent;color:var(--ink)}
+.ask form button{min-height:48px;padding:0 20px;border:0;font:600 15px Inter,sans-serif;color:#071012;background:var(--teal);cursor:pointer}
+/* contact */
+.creds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin:18px 0 6px}
+.ctitle{font:500 12.5px "JetBrains Mono",monospace;color:var(--teal2);padding-bottom:6px}
+.cr{padding:10px 0;border-top:1px solid var(--rule)}
+.cr h3{font-size:14.5px;color:#fff}
+.cr span{display:block;color:var(--mute);font-size:13px}
+.clist{margin-top:18px;border-top:1px solid var(--rule)}
+.citem{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--rule);text-decoration:none;color:#fff;overflow-wrap:anywhere}
+.citem small{display:block;color:var(--mute);font-size:12.5px}
+a.citem:hover{color:var(--teal2)}
+.copy{flex:none;font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.6);background:none;color:#fff;cursor:pointer}
+.copy:hover{background:#fff;color:#071012}
+footer{position:relative;z-index:10;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:13.5px;padding:20px max(4vw,16px) 70px;max-width:1280px;margin:0 auto}
+footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:center}
+/* search palette */
+.sp,.pd{border:0;padding:0;color:var(--ink);background:#0b1619;box-shadow:0 40px 100px -20px rgba(0,0,0,.8);border:1px solid var(--rule)}
+.sp{width:min(620px,calc(100vw - 24px));margin-top:12vh}
+.sp::backdrop,.pd::backdrop{background:rgba(3,8,10,.7);backdrop-filter:blur(5px)}
+.sp[open],.pd[open]{animation:pdin .3s cubic-bezier(.2,.7,.2,1)}
+@keyframes pdin{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.sp .row1{display:flex;align-items:center;border-bottom:1px solid var(--rule)}
+.sp input{flex:1;font:17px Inter,sans-serif;min-height:56px;padding:0 18px;border:0;background:none;color:#fff}
+.sp input:focus-visible{outline:none}
+.sp .esc{margin-right:10px;font:500 12px "JetBrains Mono",monospace;min-height:34px;padding:0 10px;border:1px solid var(--rule);background:none;color:var(--mute);cursor:pointer}
+.sres{list-style:none;margin:0;padding:6px;max-height:min(52vh,420px);overflow-y:auto}
+.sres li button{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px;align-items:baseline;width:100%;text-align:left;padding:10px 12px;border:0;background:none;color:var(--ink);cursor:pointer}
+.sres li button[aria-selected=true],.sres li button:hover{background:rgba(95,183,189,.12)}
+.sres .sc{font:500 13px "JetBrains Mono",monospace;color:var(--teal2)}
+.sres b{display:block;font-weight:600;font-size:15px}
+.sres small{display:block;color:var(--mute);font-size:12.5px}
+.sfoot{border-top:1px solid var(--rule);padding:9px 16px;font:12px "JetBrains Mono",monospace;color:var(--mute)}
+.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 2px var(--teal),0 0 60px -10px var(--teal)}}
+/* profile dialog */
+.pd{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}
+.pd .ph{position:relative;aspect-ratio:1;background:radial-gradient(80% 80% at 50% 30%,#12343a,#0a1416);display:grid;place-items:center;overflow:hidden}
+.pd .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pd .mono-big{width:46%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#0f8f7e;color:#fff;font:400 72px "Libre Caslon Text",serif}
+.pd .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font:400 24px/1 Inter,sans-serif;cursor:pointer}
+.pd .info{padding:20px 22px 22px}
+.pd h2{font-size:26px;margin-bottom:4px}
+.pd .info p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.pd .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pd .acts a,.pd .acts button{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--rule);background:none;color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+.pd .acts .pri{background:var(--teal);border-color:var(--teal);color:#071012}
+.pd .acts a:hover,.pd .acts button:hover{border-color:var(--teal2)}
+/* loader */
+#boot{position:fixed;inset:0;z-index:100;background:#05090b;display:grid;place-items:center;transition:opacity .7s ease,visibility .7s}
+#boot.done{opacity:0;visibility:hidden}
+#boot .bx{width:min(380px,80vw);font:13px "JetBrains Mono",monospace;color:var(--mute)}
+#boot .bx b{display:block;font:400 26px "Libre Caslon Text",serif;color:#fff;margin-bottom:14px}
+#boot .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#boot .ln span{color:var(--teal2)}
+#boot .pb{height:2px;background:rgba(255,255,255,.1);margin-top:14px}
+#boot .pb i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
+/* reveal */
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+
+/* resume v2 */
+.jg h4{margin:18px 0 8px;font:500 12.5px "JetBrains Mono",monospace;color:var(--c);display:flex;align-items:center;gap:10px}
+.jg h4::after{content:"";flex:1;height:1px;background:var(--rule)}
+.jg h4:first-child{margin-top:4px}
+.job .card{max-width:720px}
+.comp{margin-top:18px}
+.comp .chips span{font:500 12.5px Inter,sans-serif;color:#d6dfe0;padding:5px 10px;border-color:rgba(95,183,189,.35);background:rgba(95,183,189,.06)}
+/* projects v2 */
+.card.wide{max-width:720px}
+.proj{grid-template-columns:minmax(0,1fr)!important;gap:0}
+.pj{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--rule)}
+.logo-t{width:56px;height:56px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--lc,var(--teal)) 55%,transparent);background:radial-gradient(70% 70% at 30% 25%,color-mix(in srgb,var(--lc,var(--teal)) 28%,transparent),rgba(5,12,14,.6));color:var(--lc,var(--teal2))}
+.logo-t svg{width:32px;height:32px}
+.pj .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pj h3{font:400 20px/1.25 "Libre Caslon Text",serif;color:#fff}
+.badge{display:inline-flex;align-items:center;gap:6px;font:500 11.5px "JetBrains Mono",monospace;padding:2px 8px;border:1px solid var(--rule);color:var(--mute)}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--sand)}
+.badge.live i{background:#47d18c;box-shadow:0 0 0 0 rgba(71,209,140,.6);animation:ping 1.8s infinite}
+.badge.prod i{background:var(--teal2)}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(71,209,140,0)}100%{box-shadow:0 0 0 0 rgba(71,209,140,0)}}
+.pj .kk{font-size:12.5px;color:var(--mute);margin-top:2px}
+.pj p{margin:6px 0 0;color:#cdd8d9;font-size:14.5px;line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.chips span{font:11.5px "JetBrains Mono",monospace;padding:3px 7px;border:1px solid var(--rule);color:var(--mute)}
+.plinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.plinks a{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid var(--rule);color:var(--ink)}
+.plinks a.pri{background:var(--teal);border-color:var(--teal);color:#071012}
+.plinks a:hover{border-color:var(--teal2);color:var(--teal2)}
+.plinks a.pri:hover{color:#071012;filter:brightness(1.1)}
+.pnote{font-size:12.5px;color:var(--mute);margin-top:10px;font-style:italic}
+/* rag */
+.msgs{height:340px}
+.m.a .ans sup{font:600 10.5px "JetBrains Mono",monospace;color:var(--teal2);margin-left:1px}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.srcs button{font:11.5px "JetBrains Mono",monospace;min-height:30px;padding:2px 8px;border:1px solid var(--rule);background:rgba(5,12,14,.5);color:var(--mute);cursor:pointer;text-align:left}
+.srcs button:hover{border-color:var(--teal);color:var(--teal2)}
+.srcs button b{color:var(--teal2);font-weight:600;margin-right:4px}
+.trace{display:block;margin-top:6px;color:var(--mute);font:11px "JetBrains Mono",monospace}
+.typing::after{content:"▍";animation:blink 1s steps(2) infinite;color:var(--teal2)}
+@keyframes blink{50%{opacity:0}}
+.ask form button[disabled]{opacity:.55;cursor:progress}
+.fab{position:fixed;right:max(4vw,16px);bottom:16px;z-index:25;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 18px;border:1px solid var(--teal);background:rgba(7,16,18,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:600 14.5px Inter,sans-serif;cursor:pointer;transition:opacity .3s,transform .3s}
+.fab:hover{background:var(--teal);color:#071012}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:var(--teal2);box-shadow:0 0 12px var(--teal2)}
+.fab.hide{opacity:0;transform:translateY(12px);pointer-events:none}
+@media(max-width:640px){.pj{grid-template-columns:44px minmax(0,1fr);gap:12px}.logo-t{width:44px;height:44px}.logo-t svg{width:26px;height:26px}}
+@media(max-width:1100px){.links a.opt{display:none}}
+@media(max-width:860px){
+ .hud{display:none}
+ .veil{background:linear-gradient(180deg,rgba(5,10,12,.2),rgba(5,10,12,.55))}
+ .card{max-width:none;background:rgba(8,16,18,.82)}
+ .hero .card{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;padding:0}
+ .st.hero{padding-top:min(46vh,380px);align-items:flex-start}
+ .rail{display:none}.lab{display:none}
+ .sbtn kbd{display:none}
+}
+@media(max-width:640px){
+ .links{order:5;width:100%;margin-left:0}.me .nm{display:none}.sbtn{margin-left:auto}.sbtn .t{display:none}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding-bottom:12px}
+ .method,.proj,.creds,.wins{grid-template-columns:minmax(0,1fr)}
+ .srow{grid-template-columns:minmax(0,1fr);gap:4px}
+ .chaps{grid-template-columns:repeat(2,minmax(0,1fr))}.cap{min-height:140px}
+ .st{min-height:auto;padding-block:72px}.hud{display:none}
+}
+@media(max-width:480px){.logo .ln2{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="boot" aria-hidden="true"><div class="bx"><b>Bhavani Shankar Rangam</b><div id="bootLog"></div><div class="pb"><i id="bootBar"></i></div></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="veil"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<nav><div class="in">
+  <a class="logo" href="#top" aria-label="Bhavani Shankar Rangam, back to top"><i>BSR</i><span class="ln2">Bhavani Shankar Rangam</span></a>
+  <div class="links">
+    <a href="#approach" class="opt">Profile</a><a href="#hsbc">Experience</a><a href="#projects">Projects</a><a href="#skills" class="opt">Skills</a><a href="#ask">Ask</a><a href="#contact">Contact</a>
+  </div>
+  <button type="button" class="sbtn" id="sOpen" aria-haspopup="dialog" aria-label="Search my experience"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Search</span><kbd id="kbdHint">Ctrl K</kbd></button>
+  <button type="button" class="me" id="me" aria-haspopup="dialog" aria-label="View profile picture of Bhavani Shankar Rangam"><span class="av" id="avSmall">B</span><span class="nm">Bhavani Shankar</span><span class="chev" aria-hidden="true"></span></button>
+</div></nav>
+
+<div class="rail" id="rail" aria-label="Timeline"><i id="railFill"></i></div>
+<button type="button" class="fab" id="fab" aria-label="Ask me a question"><span class="dot"></span>Ask me anything</button>
+<div class="hud" aria-hidden="true"><b id="hudN">Origin</b><span id="hudL">› agent runtime ready</span></div>
+
+<main>
+<section class="st hero" id="top" data-st="0"><div class="wrap"><div class="card bare">
+  <div class="k">Senior AI/ML Engineer · Chicago, Illinois</div>
+  <h1>Bhavani Shankar Rangam</h1>
+  <div class="role">Generative AI, agentic systems and LLM orchestration for regulated enterprises</div>
+  <p class="lead">AI/ML Engineer with 6+ years of experience designing, building and running production AI for large regulated enterprises in insurance, compliance and banking. I specialize in enterprise-scale multi-agent systems, secure retrieval over company knowledge, and the evaluation, observability and CI/CD that keep AI reliable in production. That work rests on a strong foundation in classical machine learning, NLP and MLOps across Azure and AWS.</p>
+  <div class="cta"><a class="btn main" href="#hsbc">Travel through my work</a><a class="btn" href="#contact">Contact</a></div>
+  <div class="metrics">
+    <div class="metric"><strong data-n="6" data-suf="+">6+</strong><span>Years in ML and GenAI</span></div>
+    <div class="metric"><strong data-n="3" data-suf="">3</strong><span>Enterprises: insurance, compliance, banking</span></div>
+    <div class="metric"><strong data-n="2" data-suf="">2</strong><span>Clouds in production: Azure and AWS</span></div>
+    <div class="metric"><strong data-n="40000" data-suf="+">40,000+</strong><span>Documents indexed for retrieval</span></div>
+  </div>
+  <div class="panel" aria-label="3D model controls">
+    <div class="ptop"><span>Interactive model: how my systems work</span><button type="button" class="pbtn" id="pause" aria-pressed="false">Pause motion</button></div>
+    <div class="chaps" id="chaps" role="group" aria-label="Choose a stage"></div>
+    <div class="cap" id="cap" aria-live="polite"><h3 id="capT"></h3><p id="capD"></p><div class="capS" id="capS"></div></div>
+    <div class="bar"><i id="barI"></i></div>
+  </div>
+  <a class="scrollcue" href="#approach"><i></i>Scroll to travel from 2020 to today, or press Ctrl K to search</a>
+</div></div></section>
+
+<section class="st" id="approach" data-st="1"><div class="wrap"><div class="card rv">
+  <div class="k">Profile</div>
+  <h2 class="dec">Summary and approach</h2>
+  <p class="lead">AI/ML Engineer with 6+ years of hands-on experience building machine learning systems, retrieval-augmented generation pipelines and multi-agent AI workflows. I started in classical ML (classification, anomaly detection and NLP) and moved into LLM systems as the tooling matured. Today I build production agentic systems with LangChain and LangGraph, connect them to enterprise data such as SharePoint and Teams through Microsoft Graph, and ship them through FastAPI on Azure Container Apps and AWS. Every pipeline ships with RAGAS evaluation, pytest coverage and GitHub Actions CI/CD before it touches production.</p>
+  <div class="comp"><div class="ctitle">Core competencies</div><div class="chips" id="comp"></div></div>
+  <div class="ctitle" style="margin-top:18px">How I ship a system</div>
+  <div class="method" id="method"></div>
+</div></div></section>
+
+<section class="st job" id="hsbc" data-st="2" style="--c:var(--coral)"><div class="wrap"><div class="card rv">
+  <div class="k">Experience · 2020–2021 · Chapter 1 of 3</div>
+  <h2 class="dec">Software Developer, AI and Machine Learning</h2>
+  <div class="org">HSBC Global IT Services</div><div class="when">Aug 2020 – Oct 2021 · Hyderabad, India</div>
+  <div class="wins"><div class="win"><strong>AML</strong><span>Fraud and anomaly models with SMOTE tuning</span></div><div class="win"><strong>Mandatory</strong><span>My evaluation template, for every model</span></div><div class="win"><strong>½ day</strong><span>Weekly reporting replaced by Power BI</span></div></div>
+  <ul data-job="2"></ul><div class="tags" data-tags="2"></div>
+</div></div></section>
+
+<section class="st job" id="techsters" data-st="3" style="--c:var(--sand)"><div class="wrap"><div class="card rv">
+  <div class="k">Experience · 2021–2023 · Chapter 2 of 3</div>
+  <h2 class="dec">Software Developer, AI and Automation</h2>
+  <div class="org">Techsters</div><div class="when">Nov 2021 – Dec 2023 · Hyderabad, India</div>
+  <div class="wins"><div class="win"><strong>40,000+</strong><span>Documents in the first LLM pipeline</span></div><div class="win"><strong>−38%</strong><span>Irrelevant chunks across 12 document types</span></div><div class="win"><strong>2</strong><span>Junior developers mentored</span></div></div>
+  <ul data-job="1"></ul><div class="tags" data-tags="1"></div>
+</div></div></section>
+
+<section class="st job" id="nyl" data-st="4" style="--c:var(--teal2)"><div class="wrap"><div class="card rv">
+  <div class="k">Experience · 2024–Present · Chapter 3 of 3</div>
+  <h2 class="dec">Senior AI/ML Engineer</h2>
+  <div class="org">New York Life Insurance</div><div class="when">Jan 2024 – Present · Chicago, Illinois</div>
+  <div class="wins"><div class="win"><strong>Multi-agent</strong><span>Supervisor–worker graphs with checkpoints</span></div><div class="win"><strong>4 gates</strong><span>Quality metrics every PR must pass</span></div><div class="win"><strong>Team lead</strong><span>Code reviews and stakeholder design</span></div></div>
+  <ul data-job="0"></ul><div class="tags" data-tags="0"></div>
+</div></div></section>
+
+<section class="st" id="projects" data-st="5" style="--c:var(--vio)"><div class="wrap"><div class="card rv">
+  <div class="k">Projects</div>
+  <h2 class="dec">Selected builds</h2>
+  <p class="lead">Enterprise systems I've delivered, and my own work on GitHub. This list syncs with my GitHub, and new projects appear here once they're ready to go live.</p>
+  <div class="proj" id="proj"></div>
+</div></div></section>
+
+<section class="st" id="skills" data-st="6" style="--c:var(--ice)"><div class="wrap"><div class="card rv">
+  <div class="k">Expertise</div>
+  <h2 class="dec">Skill galaxy</h2>
+  <p class="lead">The tools I use in production, grouped by what they do. Pick a region to isolate it in the galaxy.</p>
+  <div class="tabs" id="tabs" role="group" aria-label="Filter skills"></div>
+  <div id="skillRows"></div>
+</div></div></section>
+
+<section class="st" id="ask" data-st="7"><div class="wrap"><div class="card rv wide">
+  <div class="k">Ask me</div>
+  <h2 class="dec">Ask anything about my work</h2>
+  <p class="lead">Ask about my experience, skills, projects, education or availability, and I'll answer in my own words from my résumé.</p>
+  <div class="ask">
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="sugg" id="sugg"></div>
+    <form id="askf"><input id="q" placeholder="For example: What have you built with LangGraph?" aria-label="Ask Bhavani a question" autocomplete="off" maxlength="400"><button id="askBtn">Ask</button></form>
+  </div>
+  <p class="hint" id="ragMode">Answers come straight from my résumé and run entirely in your browser. Nothing you type is sent anywhere.</p>
+</div></div></section>
+<section class="st" id="contact" data-st="8"><div class="wrap"><div class="card rv">
+  <div class="k">Contact</div>
+  <h2 class="dec">Let's talk</h2>
+  <p class="lead">I'm open to conversations about senior AI engineering, agentic systems and LLM platform roles.</p>
+  <div class="clist">
+    <div class="citem"><span><span id="mail">bshankar5155@gmail.com</span><small>Email</small></span><button class="copy" id="copy" type="button">Copy</button></div>
+    <a class="citem" href="https://www.linkedin.com/in/shankar-rangam-212863443"><span>linkedin.com/in/shankar-rangam-212863443<small>LinkedIn</small></span>↗</a>
+    <a class="citem" href="https://github.com/BhavaniShankarRangam"><span>github.com/BhavaniShankarRangam<small>GitHub</small></span>↗</a>
+  </div>
+  <div class="creds">
+    <div><div class="ctitle">Education</div>
+      <div class="cr"><h3>Master of Information Technology</h3><span>Governors State University, Illinois</span></div>
+      <div class="cr"><h3>B.E. Electrical and Electronics</h3><span>Osmania University, Hyderabad</span></div></div>
+    <div><div class="ctitle">Certifications</div>
+      <div class="cr"><h3>Copilot for Microsoft 365 Specialist</h3><span>Microsoft Certified</span></div>
+      <div class="cr"><h3>AI/ML Foundations</h3><span>Machine Learning and Applied AI</span></div>
+      <div class="cr"><h3>Prompt Engineering</h3><span>LLM Prompt Design and Optimization</span></div></div>
+  </div>
+</div></div></section>
+</main>
+<footer><span>© 2026 Bhavani Shankar Rangam · Chicago, Illinois</span><a href="#top">Back to the beginning ↑</a></footer>
+
+<dialog class="sp" id="sp" aria-label="Search my experience">
+  <div class="row1"><input id="sIn" placeholder="Search: rag, langgraph, azure, fraud…" autocomplete="off" aria-label="Search query" aria-controls="sRes"><button type="button" class="esc" id="sClose">Esc</button></div>
+  <ul class="sres" id="sRes" role="listbox"></ul>
+  <div class="sfoot" id="sFoot">Top matches by similarity · ↑ ↓ to move · Enter to fly there</div>
+</dialog>
+
+<dialog class="pd" id="pd" aria-labelledby="pdName">
+  <div class="ph" id="pdPh"><span class="mono-big">B</span><button type="button" class="x" id="pdX" aria-label="Close profile">×</button></div>
+  <div class="info">
+    <h2 id="pdName">Bhavani Shankar Rangam</h2>
+    <p>Senior AI/ML Engineer · New York Life · Chicago, Illinois</p>
+    <div class="acts">
+      <a class="pri" href="https://www.linkedin.com/in/shankar-rangam-212863443">LinkedIn</a>
+      <a href="https://github.com/BhavaniShankarRangam">GitHub</a>
+      <button type="button" id="pdMail">Copy email</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="projects-data">
+[
+ {
+  "id": "policy-assistant",
+  "name": "Enterprise policy assistant",
+  "kind": "New York Life · Production",
+  "status": "Production",
+  "logo": "policy",
+  "desc": "Permission-aware retrieval over SharePoint, Outlook and Teams, with multi-agent orchestration and evaluation-gated releases.",
+  "stack": [
+   "LangGraph",
+   "Azure AI Search",
+   "pgvector",
+   "Microsoft Graph",
+   "RAGAS"
+  ],
+  "links": [
+   {
+    "label": "Read the chapter",
+    "url": "#nyl"
+   }
+  ],
+  "source": "resume"
+ },
+ {
+  "id": "compliance-retrieval",
+  "name": "Compliance knowledge retrieval",
+  "kind": "Techsters · Production",
+  "status": "Production",
+  "logo": "docs",
+  "desc": "The company's first LLM retrieval pipeline over 40,000+ compliance and financial documents, benchmarked against an expert-built golden set.",
+  "stack": [
+   "LangChain",
+   "FAISS",
+   "Pinecone",
+   "OpenAI",
+   "FastAPI"
+  ],
+  "links": [
+   {
+    "label": "Read the chapter",
+    "url": "#techsters"
+   }
+  ],
+  "source": "resume"
+ },
+ {
+  "id": "insurepilot-ai",
+  "name": "InsurePilot AI",
+  "kind": "Independent · Insurance",
+  "status": "Live",
+  "logo": "shield",
+  "desc": "A personal AI insurance co-pilot that explains policies, claims and health benefits in plain English and acts only with the user's approval. A LangGraph supervisor routes work to specialist agents over hybrid RAG with cited answers, all on synthetic data.",
+  "stack": [
+   "LangGraph",
+   "FastAPI",
+   "Next.js",
+   "pgvector",
+   "MCP",
+   "React Three Fiber"
+  ],
+  "links": [
+   {
+    "label": "Live demo",
+    "url": "https://shankar5155-insurepilot-ai.hf.space"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/BhavaniShankarRangam/InsurePilot-AI"
+   }
+  ],
+  "repo": "BhavaniShankarRangam/InsurePilot-AI",
+  "source": "github"
+ },
+ {
+  "id": "talentmatch-ai",
+  "name": "TalentMatch AI",
+  "kind": "Independent · Recruiting",
+  "status": "Milestone 1 demo",
+  "logo": "match",
+  "desc": "An enterprise recruitment assistant that compares resumes with a recruiter-approved rubric and gives an explainable 0–100 alignment score, with evidence by page and section, prompt-injection handling and tenant isolation.",
+  "stack": [
+   "Python",
+   "FastAPI",
+   "TypeScript",
+   "SQLite",
+   "pytest"
+  ],
+  "links": [
+   {
+    "label": "GitHub",
+    "url": "https://github.com/BhavaniShankarRangam/Talentmatch-ai"
+   }
+  ],
+  "repo": "BhavaniShankarRangam/Talentmatch-ai",
+  "source": "github"
+ },
+ {
+  "id": "meridian-ai",
+  "name": "Meridian AI",
+  "kind": "Independent · In development",
+  "status": "In development",
+  "logo": "globe",
+  "desc": "A production AI application being built end to end, from retrieval to agents to deployment.",
+  "stack": [],
+  "links": [],
+  "source": "manual"
+ },
+ {
+  "id": "claimpilot",
+  "name": "ClaimPilot",
+  "kind": "Team project · Auto claims",
+  "status": "In development",
+  "logo": "claim",
+  "desc": "A team project automating auto-insurance claims processing, built and tested only on synthetic data.",
+  "stack": [],
+  "links": [],
+  "source": "manual"
+ }
+]
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePtr=matchMedia('(pointer: fine)').matches;
+const PHOTO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEAwUEBAQGBQUGCA0ICAcHCBALDAkNExAUExIQEhIUFx0ZFBYcFhISGiMaHB4fISEhFBkkJyQgJh0gISD/2wBDAQUGBggHCA8ICA8gFRIVICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICD/wgARCAHgAeADASIAAhEBAxEB/8QAGwAAAQUBAQAAAAAAAAAAAAAAAgABAwQFBgf/xAAaAQADAQEBAQAAAAAAAAAAAAAAAQIDBAUG/9oADAMBAAIQAxAAAAFzrPWdq/j2Ye5yuvjwcjaOxjpeydfMKguQalLpegpaHj9M4OWHc5iOdSQSx3MdU4urnqxnDvMpxWnJGDc0tBLBvRsl0qLzP1Dzft5+w6Xhex8gKpK2L8klMfqeYQFmkTJjs7IF2cbskN0mB3TCMwepIhcaimjl9oWSPnbbCx2S2oskh6JZo5Vp5ZPZD0eH0GddHdz73mdlg2DDpNEST1Jqekxg7dOFQJ6/RBWKs2cyCzQkDt1ClA4QcJ3PKdcZna+f9c8NFqo8GnK5XRcz7vODSDohdOCZ2GLs40k4JJAiZhG4vSkcXB45Y5e4NofO6azWGFARoSNANjEgk6PC3uXfV0qFng651HYw3lCJqRV5nCALNHq5oYJIdsVJDJRKDq5TxvAckEiQ4e1W6F570XNbPdxbIwrzd4uP7bi/Sxkg0s3phMTJumcYpkN0nBkkDuzgiYqREBCcSaX1wSR+X0AJjTFicb1bVMlExhP0GF0PPvoTUtPi67CPPzuSWG6qQSVIcdaevvnXikXdyioG1i2UMmLjQM5mKM6StQn0nmNt4Ozj2nhLzNTjfN6s8qCaLthMQoJJxgxiNJJCdnBiTA5C9IyCRpJJHRw8qfDXQthy29q7lauWg17MEUpAmCbdwd/Da/pUn5OuzXntZaPIEEVGLrK4o7cXZjUyrmd3cikiPTK1JBNjpCaPSZGZlTTwTVXI4fV8n3cOsdexxN69krOSmCX0Mq6dkk7E2LOyEnQ2dnQnZ2J2dp5Ado3Fwpv0beXrzzdDR0U2xi7Kt4ZoppSxShPv4WthvetVN3k65YHp46SSR2ZuCexUrNqE9eyhQ0KPocgyNZ1zGRo2jFhJshGeGxYlbmujK9nPndXNoXsFpXX1sO3LuR0Va0wzrAxg0SZlNaq6SzsgRMgdJA6SY5CVIiZC9nRr5HrHjO24zaeL6Dn+g9aXjmjVDLDMizrZW9jvoTUpuHtmT3c9BlbOE7Rn0YlBPHnpnw6VPv5WjFXKFxebAUOkWArHlryWJ0vOdHPngQ3m6cBy3KMrXQ4d90Y1qk9Lb1+bvDu1blZFJp4dpTOzHSQOkwOYFUyJnZ7Umf5LrfjOz4zVcbv8/wBD6sFFLEVHNFKFrWx9LLXU0ItDz++xBBHz6tHIDoJ7M/VzVq8lAqrDIHZziknKCQdMwCwWk4wyc9UjgTaGuOG3X3nfCSd3Vi+Jfo8R5vcryqRpa1oXN6lHQpXs2GzL0M+LXoxVIGss7Ox2dAiF3MiZ7PaijL5LqLi+z4vVcd0XP9D6sqKWJUE9ecdrbxtnDfWhhk4+ywUlrl1rW2o6xeqxqbjrWIN86kci7eWJSw6TK8aaaGsyMfD38TbDQ6ItLpuMyZasQScm3PwXdF8/Bw6uVpjfxZM55bZ4otHo0rQV9GrEF6hoZuqRM9p0nBiF2jdNS7yXGm8rS/z9jMqYd7n996oCBVHNDMFvWydzm6rmhFNx9dqtRmiijki1JUU+NUB0Idsq1dUO/jhhdtsbhgWe8XOdKAuN0tqbbOedLp0ZDLlbx3D5NeesSUXnh8/6L55phQrak+vNmTSiEAXKgLTgjZZqxy6yLutE7s6GIXYbIqnoLlS9wuDM2MpLL6Hn+gndwNpqKUJAub/PbWHRoSwWPO7obJWxwTS17ztQ0CbkqywlValqp6HDWFx1xuEJ57xvatUuYwfR+b6uaEbh3pyEPaya4810JPzbb9DG3eLpHmOyhT83m2c/o5cijt1KzzpIiqJ6kotMjHZM6Wid2SHZ0xyA6XTaUVzzm2N0+Bg+W6Dm+j30kdkqAgJF3cxOjw3uX6MfF2369U6UwkDQyBJNBDYBOjU1w7+PFk0c/eJzz5KnZjuVCNPGryaqyU9jDp5VrvOdvL1XN6NDMx9q8fH13ojPHWni6mLWZ50ejeXOVex5DbEYZH0yd3WqZJWiSQJ0mMbO13Vp7Pl0ue6DBwfF9NzfR9dyoXVCcZou7OPtYb3je7wd1A9SalnHowOAmqRFW6NavvkdcX6Mwo6GfSexWs7Y6oUCHebK5Rb+k53M3c72n4brerK6Elrk6FJFHkigYJYUbgp18C6W0Z8PoHL0cHazdPs8uMCbVM7OJOzsTs4O7JnptmtP5rr8/vYWD5Houf6Dqs0lNCQuGh1HJb+HRuyZNnh7LbVpIuCWCbozikCTO4IJ4OjCB2foxbO0qDBsQz75OYmOjhS2emaOb0dfKqmtz1zRdHYxD4+rdahZwtzEUG8DSVeZ76lqX+V1uD0xoTuu/wA5knpMnSaTOCdJjpIXqMscnnurk6mHg+T3sTb6bNJk2SQ7nQYPWc/QFqxd4ezLl0Wl5MmsGsZp2wCnDoVrVIpKvRkUAhojKq+mc6pjcchuyW+kfLuyxvxVzoslc+vXsPh0SWqT4aXYawQ7M+flNdxl8ndubnI9vwm/Mmdu3kSSBnZ00kgdJxJ2TPU5Iy851sXXwsnzOzi7HRcrs6YMhHe38Dcw31LFKz53o2IijSMU20xEza52YZYcNIK1iv1ZCztpIJnvKEXHbEcToYdp52/rzmmZBpZmVgdQYqy1GODSfOsI05aelFlYrxCocpq5XocKZPtkKSBOLpuLsBsiBk6Z6hJXPzqgxtvGxOR2cLc6akISKjkjZGp1HJdNy9OpLWscXYcc0wqDaBUYo7ba55sOnBF5dfVrdOdFp4tIhRtcVmOPXIMDpectU3yYaz32wHmtqDNdFtVrjJtGvsxY7N3knO/iYJbYw171K5SS0QsQodJxskkImcHSTPRIcR/N06LKo0MzP18XY2cxCrYs7yXej5/rOTqYpo+HuingsXMFqpbHXmrntlOICrUTQb4goC3wsNEFk0cK0i8NUaWbxnp2Y15wG3TMqskttuLpOj65rIz8TkHEkUrNJwhC1TZmEna0hIQTphukkM6cE6YN1Rv5XVHU0a9LP1qtvSZEJWCmeVo9Ry3R8/RqzZrcXZuBTkREV2QMItWHWaTTwlwQWIN8qrs+3OQG1EQyxbZnEcaJhetV5WNvdnvzcl3dodMj8xgw05mJoSCswE0slAOcaddzjYYkwmZnG7sgRCgJMgkdz83qiYncjrZmo0TpWgcXDR67kOp5umzFpDxddYLFeNGlhNzasZ76LVrVK1RepHN045DaMesUxnjtRRSDrmCKJzDm1N71uPtrHMb2IPlgUcqBM4hydaKKG00lpOkmknQEcjS4nKMIyTMd2QJJA6SDtW7eH5n1OLXXQQ+eqdVgdeOI5j6HLEQkPR6Pnuq5ekpDfi7JJ8a3pEtfSmy0yitQUBUuVdc4yE9s4AOPQY68euVx6h2pOd6DnvW4KOvmdB14Uud1MLj0FksqUTOgbAOwzEk0BVpJTqvDnKCRM1G4CM8LTOxUCkmOTIPdl57f8rp7VcteyrZjqyxT17kgufp9Yw+P095m8wNZ5rmpNuHPahbcOfouvTe09G8fTjkldraxUimgshjOPTI3A0K3yWV6PJ6TlaHnHp8NdnXF0KN3hhIcVDywSgYM0AjZeHUC8kZg6aRUkgALklWQHdKxJJjpOyoThDlOswaNnFSOmv8AEvJ6Le8uKL9ds+Oyw/aJ/GLmd+wSeU6OVejR8bey0260cuW8cJQLWY6QbxeoSLXOhDrUdcoYLHFNYfact3vrebj4DtNOno51PaEWFChYSYUSQyHBXkneQJBJBpMBwsKBinkVQG6oFOqE7OFwZXZCNx5ecGkkZA66DEbWSMltUAzFoAFN5xATEEXLOQk+t6zzr0zzvRrsVtaVI7Va4hcKm+T+canSejwbvn+9zPRgiVXDQLEckkgA9DowGEsU0jyCpEnFDoFIbohqSM0R1LwDzrMwA7O1BJnDQJnsIhIGdnBkknE6IExgh2KwFJdHg0o47Cl4cNivBe9Z8g9M4e/UCutM5aWdZ6Mjy9TkMdcj1HAz/b8rn0lybW9HNgasZGth5uyUE9EkRRDI4xRZVWWSUwFEriabuyRIQmAgTJ0xsQBZZ2YxgbNB2ewjAwZJhp04ROzodOwF2fKd3vmWBvQ9GXAiYcXRjVrNbIm9M809M4fQuTBNU85dzpu7nu+d9vyMHofl/W8l6HE9Mh5dJgFkEQOxGKQopK45RmlCuc0SJpaLhdaGWWzkkJJCIU01CxsBuyoGQCZopitkYkIXEhsTOETs4ELsLV7Tg+y6s5xjp6xyEZjxbYlaxWyL3rninr/H22LVxg4tpA7McWGjPeVaqqumcViOSGyJNA6YESQwrWKsGhJXNk71zRZCMgcUQMbvI7oZYM7pxOLBMnaxnTBpEL25CEgAmQJJ0ROnYkQgpI3adhISTsjDrWqkDehee+gc3b1HS8c+GtWvVt9/J59dx9DTnbOuUgus7NMkmMmSTuzKoK0kMGmdexRKphCGQEEjxEg2EpZMbDYXUgQTwhYcXscUg0nF7JSjMGZOmnSFETJhi7DTpALs4iZMGLUtVcw/QOK9d5uujS0KPF3Y9uKr38HEaNSbq48+ahpyEmbQdhdp2FIkiIE68MsebsWK81q5NnWGWI52RCTMiRhKW6d02FCBQSiEomNiZ2k0SZ7chCYo2dDd2cIknYTOwE7OEbpgdJCxKlupCs+s+Teh8ff1GFZ1MN+VydznOvm56lexejifTo3mmZ2pAQGNnTg0MkARhIMOedj0kQmECv5pJ6UByy6xCkEneSNnEIrNa62LGFCYhk//xAAtEAABAwMDAwQBBQEBAQAAAAABAAIDBBESECExBRMyICIwQRQVIzNAQjRDJP/aAAgBAQABBQLQKNfVcEeY+T4Eb2UQ3pY9moIoK+pRR1A0CdqFMM4hs7pkiJ0qWd2kKduGYXPl/RKzK7hXdTZ1+Qql2Y7W7Wbnw+1TMu6JuLWoK3oOyJRRX2hoCj6ahuFVQPtLdXV1UN7dQN4Pv7+cIoruNXcas2LJizYiWlWYgGBSFtlbelbZRoII+h+hRVtTodLb206k3Gspn7h923WS6kzGrj3/AKZ4Pp3W69y3W+g5p01M0uvobIuTjoUdbq/oCOnVRvEfdE/9vJZLqLbwsNpHbPNv691dAojVjbmEWDd03YX0HBOjk1qcjqPSNepMypW8wv8AbdXVSM6ZSc/ONSsFgsFisVisUQUBpGo1HxfQBF2oanGycidQr+gFX0qGZ0o5hcrq65T24vmeJaT+kfgcUEEzmFXTUxuznL7TWpxsiUUdckPQNWtuyRuE0RV9Lrq0cXYbuz+kfgehwoxvHs0KNqcbAncJrU59kTdFORF1wi5XQ9A09oRPtrm41kZV1fSs3bH/ACH+gNfymkGYLuLuJjrlFOQ0j5ZxE25LsRe65cxlk5yPKKxune0PcSdGo6gYouOn11Rv7rUDtpUNvSqT+T+lcoOKyK7igN9XIaM5iGzTZE3I3DGWRfp9rBONlIbo6t0sgdDp/nqTb06YdtLZMT7mP+tT6uQ0ZyzZrTc2uWMs18iboGknGyc9OT0dAggU4pmnJcQ0TdUja2Sqq6hZYltQQm1N0H7GoF8HAd+y9luyHAwORBB+b9MkX6bIv02VS0zoVAd9HIaR8gqMXLAGhz9Gprbr2sBfclFPRVkBZFBFMRNlwuoT7/5klsLr6ysmzSNR/dXfkiJk7q7i/bAbIAbtcnsHzYhYtWDV1Vowg5HCchpHyxR2aM76sjTnBqkcXJnBRTlgthqE5NTt1kq3/pkeMC9XKuskCmOIODZmys7bs0JFA/3/AJATnQvL/c75+reMHI4TkEFHzGLDJNQBKayyc+ycbkpqKsjYIuR0OhX1E8va5VbAVIQ4bKytp9i6ie9VAEjS1AkJhYVnIX96NrnxjJ2/z9W8YORwnIIKM2TX3TVGy6ADQ+TQopgWKe6ycb+g6FfTG7OlsqqoC3KxWKxKwKIKbsGSBXDmiNrkWWc0rYCotJG137bWNc2RmB+Xq3jB5DhOQQTFHzFGrhqLydbEpkOxswPcnI6FBFALFe0A3CqJ5b+5zm0pJZRBN6ev05OoSFJSezD39rBMaXiFhc+WONzA2z2OMTY5FGMmQvLXSP7kbmlp+Tq3jT+X0nIIJihYs7AEk6NjJQAajInG6KcjoUAraOciqyUsX/nRweyOCyDANPocTNFxQjsSjJ1u1JL7E+R12NhMQfH2nNxnp3lpnb2jTvEjKlha74bhXCuF1fwpudHIIKPkOQ4byGEoMAReAsiToUUVijYLNZX0lk7aE8ThVdt6xJEDABqeGna/7xuyaYBonfkpZ3SMJOTScWmzpdnsIxcWyprDHJUHb1BHYr8or8o2/N3r5+4qXVyCCjTU0XUcVkXBqMl9G8643WACkeAnuJ0bo4ZCWmscXtVJSPM7W21sg1EYtI/amOaqY3vZw118W3vYpjbtLrxXIc83UP7gkfeP1DZxNygv8tHuqgqU76OQQUfMbUywRkRN3aDkC67ZWACcQE9xRR0b6CxpUeDdc2hB4QssQU+Pty37RMQe2ojex7GtIbC1iLf3WgYRgNJKgUL+1PY5ffwAoeLfKsVP5fScggouWusAb6fYQYShCAva1GVOcUU5FHRvoqi/Bsz2Oiqipqk2kmfcTTFRVVUww17yWlsjXQDIRlgrqQ3MFhg1y7Vg67U17s2xIhrZJGgOA2+FqaPa0e6tVP5fSKGkfITOMSUICgwBZAJ8pVyUEUU5FHRvHKEDymQscqimgbHNQ9wQ9OlYnUtNGY4aCYfiU4Tqf2PgLWMc5pjfmE8ZCeFzS1mAezeRou64Di7uDFpedrjH1jlMCYPayO7uoMsIPL6COsXLWkqNmws1GUJ0jignIIIopyKwJTYisQEHBpeZ+9DnEquaB1PFsos+6+KN8EANIBVCQ0Un7s9ZUVL4+60wvqgRPMGitpZFOWlttyy6kZ7phYtIcsbrkjj4WDZoUXPU+ID7/oJ2gUXLHADNE3QRTeHIIKxKwKMK7bAnOaE6U3yJQTD+8wF0TgSmNIHMLpImQSRtlgNLMxUgkjbCyaNF3eLYpihTMToKdzXUNOnUlWxOlq6dRRvqhN0ucDwkNsDu34oxsBtHz1PiH+QeIR0Cj5agiho1riOy4psAWDQnFrU6YJ0xWRKcjygmv7kXbeIXnAMkja4+9z/Y1oenBycw9llLGEG2WycUSUSiSicRNVSzzGlqaZV0Xep2+I2+NjFhYR+XU+IfP/IRQQUSaExhKEKELQsWhZNCdM1fkbmRxT99CgnI8pugUpOE1VKI6XrDoxX9TimgE5dJBs0OQcLEq6voUG71z3Mko6mmkGz4mwWbFfuSWLviaU7xb5dSO0Hn9BFBBQ8x2s14Rlsu64pzja+6+05FFBO4PKGsjvb7ZUKNr1JBFHK6HGKN9mCRCRdxFyur6XxVQ1tRN2XxTxexnU6gRRxj3fG0I+LfLqLfbB5/QRQ0i5HDEUEePu6+ynaFBOR5sgrKyqndyeMwxIVESdFHPGJHCnp39xgJCEm7HalBeRtE9TGJkrqgtjnc6SS1vkCPizy6l4Q+f0EUNIfIcMRQBVisHX7b0InIxuRhK7KMKEVkWhYNVmrZZhdwI5tqaSllla+giLJumVCnbVRS0r/fZObYs0yWd1koXjvMZvU1EETpRs43PyfZ8RzX8Q+f0EdYfJgaWsaFZq2WyyajI0LvMXeau4EZUZUZSi8on04DvOrWsX6k1MrCRUf/AERhmBa64uFdZrJZK6rXyRP/AFWpc2ipyTLx8x8R5dQ8YvJBHWLljimuKyKuU4oJ2jdCij6ypoy5wpJSmQ4DgFXss0XrNZoOTSnxMnjgpoqdpVVLjF8x8futO0fmOAjrFy1MQ0KCOjdCij6TozjNjT3AV+2nWTyiVdF6zWaaU3dM2TpQ0BtVUKtZURTfMfEc1wsIz7hwEdGqPyZGCBEF2l2ijC5CJ4TmOVim6FFH1udix81nOqSCKsgGuuvyMkZUZVmsk25TBdNLWqCkqKlPq+m0Rn6tXVCePmustm+XUfGPyb4hHQKHyY8gNkK7y77UJWruMWTV7Vi1FoRYEYwUYlgrLErEogoq1xV0dkWotXCDlfa+jWIMsqakqKldmh6XHW9SqK46Hj5bi2SaRevN2s8hwEdYeWpuv1/r6ub5FZlFxXcKdIV3FkslmFk1WaUGtWLVU9KbIZYpY32W9w1WTGqioaipNP0qmhPUesx0qklklfc63R8vk/IK7y/Jsp58ww+4cBHQKDyZHcdqyIK3v/n/AF9HlBHR+g9Nymk3zVSzutkZY4rFQwPlko+isjV2sZ1LrD5ANgrBZAIyWWTyrG/ydkrtORhcpInBMabjgI6BQeTHkLuppBWDSnRBdhwJBAPOh0doPT9Dk6VUWLsVSdGllUEENNG4hjeo9UNY5W0vdON0GAC1kQnIHZH4fyF+QF+QE+UFNcNAjrB5N0HIkcF302VhRsUYWuRgXbcEdHaD0HQaSzMgUAnrpKXp8FMuVLJHTxdQ6lLWu1dNE1FxkaAAvpXRstvmKj5HARQ0g8mMuHMKHKcmouITJXLvBZtIOJRiCfGUWlAeg6N5qKgRqlp/y5oYo4Y1UVMNLDW1s1bLo9xEVppiyBrEF962BRYNCvv12VlZEKMG9rII6w8xvsmuDkYwsU5NRTV9okgiUrurJpRDVgi0j0Su7TADJKSGikrMFPURU8FXWSVlR9K104taIxZvouuVjtgsCVuEefX+GF+I1fhtX4gUVG3KqYGEI6wct4YnSEKN4cHMa5dotTk3VyCOuZB7q9pXbDl2zlO/N7XYP7sOT8mKWeSX0PkxTI7aDdDS5X2rq6uuUdvgMARpgjSo0xQhc1VUUjndqQIgjQKn8mt9sbVKzZiEpBa8ORja4dqysiihqdQrkLI9u3txLn0/T+27qNV3Zb6uduxuOnKsdDwSi5ZK6vsSrrZfXqvrZWRjaV2GJ1HE5O6dEU7pbU2gewsZI1bhPccW8lNTXkISBEApzE5pHoOo1dQNfDTY/j9Tq/x4dXO3DcdQrq+llhdGE2wkCycCH5K90OefW3qrk3qoTepxlN6jCUKuIoTMKzCy9FgsQsAjCEacLs2ViNLkLNXaUYwnNsijoUNOo1Xbb02aslmmmEFPJK+WY6OdYMZincnUq++ysrLfQtaQYd7PDgUOTz6blZuXdchO5CqeE2ueE3qMgTerPCZ1dN6sxDqcRQrYihUxld1qDwrq6LQUWWTtCu4QswU5rSHNIRRTVUTCCGWR0j+gQ+3qNZ+RLoSGiMXJ415JX3urlB5WV9TZWuTHvZA+rEqyt6rlZuXdchUOCFW8JvUJAm9UkCZ1dyb1cJvVI02uhcjJE5FzUSiUCrlZqzXB8RQBXUqjuTUVHJXVPUJY6KlX3s0A9xw4PNzpxqANLBWW2l9PfYS2Rew6c+nFYrthGILtLtLtLtlYFWKt6brJy7rk2ocEK14VJWukkuihodO8QqypbHTYvmnp4YemdPlldPNo5xe4CwV1ZffLvoD0XV/SWhycwrdN50HpKsrKyssUWBdtdsLtIwrtlYFYlWOvSxlVmIgFpTI/a6NO0eq6cul6HRWZ1ar7s+kryExuIvoNyid2oa76204XOuSsCsbH+iQrKyxRYE/Yrp7y2sZLs8tTZU+drUX5aVUnbhpoHVlZUzNo6EoKIb53E7WFmd1dBXRKCBWSzss9d9QvpEXRa5NzzR+X60jidI6ShxitbQ8SeRVF/wBd/bHuiyzqhpMjBsuqSe/oVNjT9Vqe9VI7C9ml91EQSRhIDqdLom6a1WVjpfbX60c+ya7J2g+QaN3dTRNbGdxVUwx0l8lR/wDV/mFOVQ4h8PuY4WU96iomLaHp250zzlyuiUCQZLSPFgrnQoqyDUHWQcFcHS3qusci1tnL6+/h+9acZTAWaphend5KXyVH/wBX+YU4Kq84CQKybCj6W3u9Z61PeRTOQaG+or6/1ZWWKLCsCFuECUD6fpHY/wCtPv4/pUX82kv8DvNS+S6fj+a6n/ahFi9VfnFx1R9mdAbfqVRKZ6ngM98no3W+h4B96DlkrhbWsFYaboekptj/AEaaTtzNljcs471FRG2I7lS+Sh2noqu8bWtJkiKqx74uOpOvVdOPa6cp3WZG2zbet3i3+TSyx0vpjp9o6lM/pZOCzerk6y+Si/ng4hfi7JpZXEGaLiqdnPG63TPpxzl+B5V19C3p+1f1O2Ufl/V+pfNRfzQcfTp5GMc/NwFoJF/5vOIhHwFONzdNN2t3IRR0B9Y5fuyLk/J9/B9TeSp25TwtsjxN4qWTChteR3M7lH/Hp9+go6R8XTTdBWVlb4PqP+vN5qgt+Z+M0sfspOMVWHGij/lebDl48dD6TwdI/GyvZCTcEFHS/pvpltGNv603kqT/AKIKjEStEjZW206ntSxDadyYLn60PpKOjfDkWVk11k11wRsRr9au5Z4fMOPXN5Kk/wCg+MFRipY2yse3E9TPsd7Y3OydFzqePtX0Osf8etkCQmuVrgjXjV3I4X3p/8QAJhEAAgIBBAICAgMBAAAAAAAAAAECERADEiExIDBAQQQyEyJRQv/aAAgBAwEBPwHKzBCxLDyhs1f9IvgfsorwiiCxZJceep+pB8Yl7KKzpoifREmV5S6IYl678dMiSIvEhl+DOpYkvZZHMCPQ+iKxIl4JY1VUxD9e1lCzAj0JHQ5cjJ4ZHE5j5xfsYs6ZBDKP+hj5xMWJ9+b9DFmBFkYkiuSWZCQ3RyxQbP4mONexizpoRuHISJYbzIURCHGxofpssWdHEUSLGajrNFUITWZx9izpi6NxJi5xq953DlyWb0RmLkcbHEr00RzpYof6kRsmrY1RYlaZDRbZKKiT/Gt2aelXAlQiaZtsnBr0xzpl8DZf0JMnwI1MIhKiTUkRf0JUis8WTjwP0LOmfRHo+yJqdiNTN2NCdCl4ONmrPaq9KzpH0J1jdQ1uKoaKGyNfZURrkQsWb76Nf0rOj2Ifg8PMYlY3G4stRNSVv0rOijk5zY3l43s3s3F2WPUL9G0oWdFlliI9jJCJZ2FY3F+t+GkMouiPeJCJZclFDmi/g6Iy+B9EUanB2UN4nJRQ5Xz7riVA1El1nRY2qIdDImqafQ8Ufkdm4j7d5uRaODahcFs05UbkxomrI8DGI16bEtz+DuZvZvFqH8iFqIjqidjRJDJSpE3fAlS+HXhZoS4JMbJGrMivv415/HVo1eGQnbo1HSJf2l8aTE8/jdGv2Q/Y139EF9/Gl4aBqy5IfsavLF8rQNXS3KyKpku/l6I/1P8Afmfj9EnXBLr4X//EACkRAAICAQMDBAMAAwEAAAAAAAABAhEDECExBBIgIjAyQRNAQiMzUWH/2gAIAQIBAT8BGcEpIgSdIyO3pIgiiKslscmNEYf9Ome7R1eL/IY/TJEd17m47OwjGjLwS0aIFC42J7kYtkI9q3HLc6d1M6uHqs7TE7gv0MrJi3ZJEOSyJ22cDtiRD5HUK1ZR0/x/QyIyIgiekEQWj5KFEhFRJ+qF6dPKtvbpFIlrMYthi5IENK3O07hPYwu8ZJbmL5F+1+aP/RZYv7HrMntpIUa3EY+NES4KIIVJbDimdtFlneXfsYfl4TJkdhbsfxIojsiyJVlEfNP2MPz8JIkNkC9iGiI6Lcoaota3qn54l6vDI6GVuRhpjEJF0bkOCKokSHKi/GPHisSFjS38Mo2SIcFWyOxDWyPqKJjY9yEvGPitHrkJcjI3wNUIx8a9pCOxufjb3MmMdoUqO6y9Y+KYp+oeuQfIkf0SEjG9hFEuT8vahScyGbtVMzZL4Gx0RrSL0XjEj8x65D7FKj/0bMekBDJRsinCQ0icvCPAnZFeSI/MeuQ+yXOkzFxpEWm1Fuxuya8Mc62McbYlXkhfIeuQ+x7ncNWRlQnYnR3CI0TkJ2h8ktErZ2Vuzp935oXy8Mg+SPJ9j4ER0QiJJndpQ4m5UmYodq80L5eGYYkWXsKJFFCTEJlWdpRQ1YsZVEfNWdu9+GfWQ+BESyLvRMctKO0S0oXn3sUnotMotXwIiMx6LkUHN7H46KorSivaQtMxE+z+ifJj3ODkgtMWN5HsKCjsiS1or2f8g5ZDBJ/0XpmI8k9mLkkzDySExSO86Nem0dpke9eNl+b6aR+GR2SR6kd7JSsVE9xpiZj2Jbi0Z00pRVE5dirxfudsR4osfTxH0yH0zH08h4WVQiO5QoWzDGt2Sduxv3qKK8qMy3IrYiiBhx9xkl/K0X6dDhRQzNyYkmTxVGzGtyC7IDe5aG9/08S+ySsoZnMRP4GBWzLL61r2X7WJjYxmZGNbEv8AWYFRN2xfsMymLJTolK4kdhv3V7jMrI/IWi8l+mzKJECTI+S481r/AP/EADkQAAECBAIHBgUEAQUBAAAAAAEAAgMRITESURAgIjBAQWEEEzJQUnEjQoGRsRRicqEzJILB0fCi/9oACAEBAAY/AvIHNzCknN6aYsPMaGO6LbnLojLzSI3IoakRmRR6HzafqCCB04vUEW5jirq/Fw3fTQNLX5FAojzWfp1XjQ12Y8nrvog6ass04ZGSgH5mDCfI5cEU5uR1ezRmNALxtST2+bPyNdWG76IZGnkkzvq6jHZ6p/apo9fIplSHBB2R1XNzGhjvp5FLgZkyCwQmlzlh+VVf9ldWU1srGGT+ik9hag50IOB6o7BZ1VCHeykeCru6atN0dOCaqald23w6bqf9hYm0d9pqTpqtCrtAU3RipMAd7c1twnS6KbDiH431lZWRpva7+q9wm9NPTTdSKwmdFZSlsqn2cFhiwA1v7eSBAmc0fVlwB3tN6USqhbM1UVHMa8kDzGn0uQA8Q/tTMMZEEUU4bjLlPksWGWfF03xU2z+ik5zj9FhbP6qqsrKyqNTZInkr1VlI1H4TSXGXKJkg65lUj8q9B+Fs7VF7b47murRV3hwHDMrBiUgJkqt1bRdGikLoiVEc1Ic6qRKMnbTVJFpE4ZuDyWA1aLKJDAnOoQwmU7LF91I707iZ16bzCi43K7yW0+3sq6kk/Deck4tQnlJBoE1ilQ/0p80Is5ZhPaQCpIAi6DgOc0ftNNnl5NM2XjCBmEwGk7dUOmrNFxsSi0+F1D0Uj9Ewt+XmhiFfygc0ZKtkXXAosPO4OSh4qTunwvlmme0txI7+u6pqyVaDOSo5rl38Yzw2GsRyQPNpmsQs5kk5sqs2vopcl0XspaCM9DZckIjq4W4SvY64KJ39OBssLaDTfUNNlD0zRE5GVCj0KPI5LarNO5YQnSvYITssQRxDlRHKyPG03eFi5/VVRV1RzlzIW0PvoI5FYQZjqjEl4q0RIvdA2ojO2LQHYjMVUzznKaaBWkipjia6aKu6FLp3RC9UXQX+ETIKbjew4kT2p7z+1iJh9kkB6nTWzBknPbMYbqcRkx0Xw3mS66MJWHRfqgBdOIN0A1xyWKclgyVOGropvZpg7O6TyKLDEbim/wAQ5prGjaCiPp4ZIRDVvXknMcJT5qN3hGG4/cjNmE+6LTtNlYpzBAiNZMlndf8AqqkQn3Cm18N38hJTidkfLNhxLC3tDQfS4yKno6KVwg5VuFLldF3kNdFNRk6DAaqFhNpvmpmpKl90WS5J7CZlzdhEOzRwhRHv9NEHl2Ehf4zEd0Co1sL+yviF0T+RUjBYf9q2MUP+JXwu0Nf0dRf6iCQ3NbDTLqsbMMQ8wDVOmFs8hJNw8+LtorupTk8MwqG0XAkgCpmoWNtl3bzhM5sJVQpCQ6ld2x9Tdy9Xvr/E+y7iDMDohFIcOs1+sb/GJ75pwCDeXF30UCvu3m62EGxBLqoeFwnNYrAqc57n6L/AIUQXksPIrtkFx2SwoTVOKur791KflbRkMgpAbOZUN9JPQ3E0y0sMj0XdykUGnknw2n4kS/QLFy8qb2YHq5Ye7+qM4dFKG/ayKMF3ymi6jRfWkgMGGWSDyC54Emz5KfM8lNxmc+NsrK28fEcDM5Iu7Sw/tFlsTDv5IGBX6r4rTMIUruAw3IRyUrv5KbvEjx11dX3eKXNScqNOiR+6EtxCjQ/ZYG0X6iPU/LNGfFXV+CnoqpbnA+y2G1zN9DvLCuqru6qa+B2d7hnKQXdR24XDlfj7b0lXoqFV3WP/ABQ/U5SgQ/1cf1usFWL3bPTDoib8dfTbeYmW57mq+DD2PW6y73tT+9i8h/0FJx7uF6B/znqV8gvvTEgnC7I2WF7C063wmyb63WWJ/wAZ+bv+kYPZpRIw+zP/AGSMV78bjcqnmU+YVtIZDYXvyCD+2EPPoFguTWt+gCMDsRkznEFz7IalVkqmfl9r6A/tE4MP+ysECHhH9lF7yGgVJK7qFMdnH/376lFhZfPJf88dUalN9Wr8sk5rRi68gsR+JF9TuXtoMWK4NaLlYRsQOTc/fUq/7KTJtah5DQ6tN1hhnazyXxH4IY8TkIcJuFo0GLFdIflYolGDwsHLSS24VTILM7iR8p/d+EGDmZJsNnhaKIQovh9WSMeI6TR/a7yJQDwtyUtO1z3N1dSPkldQyTXS8NVhY+pRxCgugC44G2GWphbVxWJ1XbzpvbLwq27pvHeyILarAwTceQQiRdp/JvILuWHYaanM6mFviP8ASzOrXcVtvbKysrKioq8J3sGNjGfL7ppEJrcjKpC7ph+K/wDoamEXV67m6mCqjd10VXiXiXiV99Xddyw1N1+ihR3Ngv8AG3lh5p0SUmNoOvROiRDMnTS6rfVnr2U2qu9uvEvErqqqrrxK6ur790Qol1SVGjnnsA/lBjP8UO3XrqYnaJ6l9zIhU0S4K68Suqqqurq6pr00YG2Z+UITKN+Z2QTexdn2TLlyGm6mfDwO0uqpw19PiUjuCR4zQIQ2CbnGQWLpNx9RTor/ABO04Aac0NWW7pqS4mSGvhFgv1bxV/g9l3DDNjL9Tpw8zrTVd7XixJCamNFdLnJkHMzceiLm0phYFeejFkttjX+4WKGwNzru6bmi2uCFFPmpS1QhrCGOVSndpI2ohkPZd23wQ6fXSBoLTzRZluJnjZIUVVjGqENWakKuiOwhbHyNwtVa6JfKNIM1jsd3LcSPBBAaCjqBDVeedl2cGzdr7JnZwfDtHRgFyqbgeSFHUbiQLdVjPqnvNmQynxj8xopou1r6RrT4uZU8S8SLQdUSQa9UVNPtRdtjTq6UIfXRLPdDUvx1CvEq6oQQmdFND3dVDhep7nn8BTQGW6nv68UENF1Mp7umhgyboLjw9uNGpF/ig1FYd9fdX4xs0HN1HT5r20TQ3f11pbk8SEAbKbdLRmUSpZ8YOJCCk6ymFVQ0G/VT1Tw8tX//xAAoEAACAgICAgICAgMBAQAAAAAAAREhMUEQUWFxIJGBobHBMNHw4fH/2gAIAQEAAT8hSEJYjSEYpEOIubHCiVG+TOBYQw3REsaKHMzZJMYGoYWeGhnksR+CZ+Yl+eFsRtGx7JKfqDFMw+iBUrdQ6bEhTjonhDN/NTIlcirjKNk0eI8QnWiHQq4Jok5EeArVhqxFkOxCEhOGUsb4yPAkfDMmQlYqgfA4sk8RRr3D6JvNTBiPilTaQQ2qPyYD4Vxsy/lrjBJPCnG08q5d6uPoHEj0UNWKYSi5FGg0JEJIex54rYoCyJ0NQnwQpBwQyVXQyBHR5QQ+Kp4mLHbCZRs3yxfHYjXCzRWIEf8A2PsNLsjyfkvs9uYb7llkSrhWkPCgaSUkOTIEE4rDfCPE2KgwmhuXxVj0N0Y72Iko/BDD7EXZi+z2UK+qZsVfBm/hn4TQhWR5JqBjY2SSyXGQQlInxAil8UQcyx9vhGOyK4PhjQs5N8ZDwMnVy0jQZID4u0Yk8wK/E2aK4WOHjm/iuWhGQwxIn1zrjEIRmNKQkWL0hFEs1pk0SWyEUQ18DfKnDZJZwbs8suPRsxTgVOFXYoxjn8gVXIXjdca4QzDg2L50IT5NIaGiBoSNERaxDEJQoqOGQxKfBoplmMOeRxzJhHQaTQ3ZNfBBntQT3sRFnhNGAk/MXY+ybDMSNGF8H/iURyg0xuBtdkoyJDwZcSRJwGZPbKRcCTZDbMFEiXyMYcLZO6Mhx4G7JMCPBKe2NxoeoKBipPCRXbQpywY2yQrTa6cHk3x+P8aE0iy2jeIeGvZ7DbDobhiIZItJsDAEkkcwIjBAoQ0l55qomgTYnwwNiUiUn6GAlCMs1GJNUjTHhriTx7qTE2mk7kjIsWFgtOVmZG27efhuRG/ksUKsO+NEWztC7hNAzg0ILQlQgkEGi4FBPY4iRiJY9mQYHs5M+EMZHA6BW7MuT15qmSFY4e4pyIamVeBMJcSRCIMvlk8PPyRJIpmSCOFM/ExELK8ZwJlJCCileVAQt5EoQ08cuEkSOGsbMicITFxWRtnl7TpexY5qWkqGiP0pGlNHoxn+RJV5Fkkm1c6RLszuTH7U/wBE64R0/gwx6S0Lw1XkQIhnsfO+NfH2JUagZe/jwXAgLHLERQuaQ6JcMfgOW+LMscDxzn3EuBOxeQ9UZGPBAj6Fh0igtFbXY4/NJf6E0tLfbLbo8FBPFh8rJ6ZDRRRFaS/8BI3Nu20LWZ5FuRTqipKZQmuib01RDGRMvQix47+on7p37ER/h0K8mzZ4x4hKF4EHODjDisCBJhCJDbAQlLN3AdpRgMuKtsU3LHHA3I8GQwyl2URvTHBNUYrbuQyC2cqBmjdInm2/BE/R3CddovBpxMr+hrWs8LEq2/LEKGTw6MRk08zJMqjc/wBsCgM1LX4ESyULkR3XyzzCUcP4pK8UfAJKCJByMCtQtbtia5D5mYmJkTYqrL4XFGAs8cw9DAW04LSqBSncslU0RGnBdyPAl2JbTVdCq8Mj3E6RjamCr81bEqE4K/gVhtrKnZELPzX69HcO19j++JN8LhODYvjk4cXxUgZTgzPHDpKEyzMwHtIgnLFpCHtkQxcVnjH0EUjyEp0TQTittB3w/BSU0RLTiPUCzqhs2iZKheex9KEsJG5L7E0m6FQ7BUG2paCh+3+xXzY/Qh5HKTZ5nP8AzItynZrY+CKy8Dv2RBvmuVj56wfGIJgSJMRIRWyTXDYgJcnMINeOVcmAxnmMyzLRJWprwK2noU3IgKzZZRzfka8pIaOlIhkHGySDOYmnZ4ohFNcdCexSCPGux7MwtRrs9pssMbtPHsalJJzzDHqHN9Nf1opCbu+hkuZQgdH9jF8U/jrnSw4x4YCSRg6aJw3xksBYQ0G5DmHFGQwiiUhjLKD+ALshtlNS9EczbPQW0pDMGiDASkBZCRUSEoZvp5koCiT4aTGI9DtFN27bUjUFr+yd1mokG2Acw2yQXDxI1I+qz0zwnfobjlJfkOjsU+0P4LnIsnmPMeQZSsU6JMOGI8CuESfC1pnxY0T/AEPI3PDFkhO8oTKNE6FwOrP1JgvvKJU7H1QUWwhIwgSGSWcgOm5XsZjKnwGQdq1SzKFIh2PeCFtBCXgQBoUyMkSWqxKmVbxAyquWXlDutgWuhlA9rz/ASpKkk0dGyzSVt6EcRayhPsRRSF2DKGXOHLkYoekIzBXSOwNGQbseBkwrzEYaCdmHC2MsjWYmLhOZHE4+tkKLJklf+EQwWyZ2DmLtsriGVTlpxxmcSR22JudEnI00XLWig3tJEl3wJUttw/BFblsnWzwY6LGwzdMI9YI5VEBtj+Hkd9S5JsttzxAaEjERgGp4w+AMZBRCgyR2LA8cTHo7uNhB7FF5kzFkw5aH9r7gZEaV12KHhjaSsqJohmLJkNK1KY1CTeyS7c7+hOEbDNPgSLqZONCDeCpZFkt4UsDLVhZFHydGiUSraTSyxzckiJJ0OaP7FS7vDsoZif2NzKOVxPjhfCVtwmVhxh8BQgehNEyMOJu3YvAhTcWGPA/NmLJgPmhPLY62jYdWw7FQ/KT/ACM1QF320Q9MLKSBPeH0P+5oiI6ENX3TdCE1a+tkeyVIyOVS1Eh108O57HW1TwWidJdrB2kYOldD2RahN1OySawuV8UITg3hGhgsBcy48VwLBRNmnDx+M3XDLjvwzFngh4IWvthdmePv36GClQIXmAdEiiSaSn6I5hSXH22TGZEvYmOL0YlQAso1oX0XpXeBQkJpsiQ08in4OxlVwnvwTirospJCcl2NtE1ttk4zdL6GGcohOFOSOsJwTIymUqdCgwhu38q+A1ow+YpynQsLQhPhQKEUgyjyx4AuuOPDLhixBvYNoWweIhuECmf7H3RTf9BK13ROBZKSa122QubbWAzEhprvsgAqk57dLyLd0tRJR/sY1O97iuR62vLDMTicup/QiofTP2RRI5WT6yPv+FEmSMk/M/2Rs9YFIlGVpjZvvQhAqeV5GCs+iosTXuLvHsaaRzHezxff+BVz6hDkIoidOLC4QzFwVaH7ccuRgLQ3qQ5yTI2RPQlEhsZGZFLsvoUTwseRzG7Xn2SQ5b+wtGDFipsrH1Nt4+By0i0X3OUPwO4Yd4LBptwCVQK2We2/B9IgPvMhZNq196X0OZgdMh47Jhj7E9+VrI4NUWkC0Dw6Htk0n+RCElwlocLFcRwuVn4GLh5yYw86+CuYcWnNIpA3KEshaJtEK4H8G0zDiXFjImSvtMiDMlDEMCl5fXgjD6B3MN+IsEf1JraHsMdpyYYAg7XTFy02W3kRXQ42eXhayclnwKS7L6/RXY5WbGG8YyFoVbpSxp6HYmM8RxH0b5XyiSG0vBmF/cWHDHhkZDuiGolyKMC1EY8EIeRu4cMGeTHgyMDD4CRnOaHIT6JFqzeXo9GNtCiaWw63yYdEELJ2xEm44WWrJkQymMW80a2wGkWug/m2KMDybTkZvBInlfFCd8TSXhiVj+UWHDHkZFlXAihOCF4g2EndhquDx8hMgs80QPLhdialSzfQRfz4y9p8BFDguI1BGpO4Voab4W7eGYUZdjWz6EFlfzhIXeWI7FbZhbKBACLoYN3/AI4HxJLEMuPX4JGEdw4YcxVzUrg8cuAgkKyU4JwNgJMJy2pECAm6yOajy8hfz9Xsnl+DhW0kSESpYqsfMMardjTVrskPRFtjx+UQMz3iDBNm22EiQsGeNcYN/JL4qFk2FuLDlwFngwcUcYImCZYO9JhJGBAwsjbs8ohM8Z8BKkJS6GbwxqEIZ+Im+zHuCCpuglLce1RDku6LMDZmtDd2oIxoQl7Y0IYDlg2a7GqR+EjiympNyNvy36GtOM/41wuHJOO28/EKwKCMRY4agwQq0SvQo8oUcA24kPqOpDujVGcjINjGIUhuwevMNmc/RZqEbYE0E4ZoQlTwxWBhq8uh9RTHOYlhwynfWR0U24Z+yCc1JMy2+H8FPs/PGp+CzxqsiEo405XDERvjQ2R8hd4UWRk5HfYw8GY+GPLRsY3ZIuWiBZno10IdBZjmgLPsT0P0LMldjsdjERYwqcrlZTHfMzmD7YuZDmoNEV8U2nKJ88RXw3wTBY2kTgOY8LIvBhw18PoyNcMeTxwzIZCVqYRpAvRDlmHsXUQpSYxMdSDPFK9lNDthFYSU48iixYeR+Wb25fb18Nj+KdEczfAk8ZR8bxki1F2RfBnRXnjsLRADgtMlOB8ceWuHgY8EnYLXMduCeMQbYkvoS8M8o5XMiaR3WMCGWxZTbFrwivw2/ux9fZMprtEY95Jtjc/B/JKxcotOBlE5jHjIwCoR7EqyhbhtZJngTLKFPpj6g3rnp5xw2NyzA+gmDCWJqV0WLtHQ3Ejct0ONhCeJnBS7uTAUtwP6kdB1MkKV0L/saaV68v8A6tj5McPz7CNKjDlEG3kiJ+CuK5RPLIr5N4KbDFj4hWWYTBGA3ZNi5kVWV5C7TtlhAGwhE8A2ITWiCN7uz7gLB+WLwNpcpkPCIKLFokd8T0Ta/vE/3+BFW/WJeg9WSQ4/f5Dp2e5J7ZEwodsmND8CKZdmuH8t/BMRMkw3KTDHwcRkJQUgopizwJaB1wLi65N8Hjm8GzA4DaDZIxygpA3nArjs6xaLMoZ/uex2EJMYA/26qif4LyaAw4G6WlA8hLwKZYOcDbqvhCz1vI01nhjzwuNGheSOED7uIgEsfh6MhqC8SVK4/qDShUOlshDXHoWOGzEeOLGQPkYHhngFlRNvHgn8xcfxrXsj+3P+RiaJ4BJexgnTavy8OkZGm2OvY5NhzKBpkvOOwno2J1kZ003mGiROKQPnXC+FFLxzrFjjgIWRqcHoZqjECsmug2p4TQykjVh5KFN8XjiyOMhujIekLP8AgdjwjZb0sgarRXo/strE2XsGqdbnb59vQtYNJzkf3/Q0hbf5iZIct02LUWBWMlXdeyfaZKO/0OvyO0TUdcLlHnmKELQhw8ceCzxqSxBUSHRhxRBGtyKaGjYCPHLYX0Y0EGRjJEssSVUCVqPfX/0Nkk1uX4XkT/1Ft9sSNTISWX6Qtsm9Dy9nlYH2JipFd3k0WUdjZ9yV0P0JuNkj6RlpwxVCL7FjdCrIz8FzKcMlGGZDIwMVRJFI/FCzxvRComzgloVrJjxw4OSmMV8jTY8gawxs3RpCGmSO3CsW+Mt/8yVpuBOm2VVxpft+z8QV/wAYFOkqi56S8kSMTQv+xhcMWAhDQqI/OGLE6Ii3RMYRlVDmjx2Xa70N4zXocFZeTyCEy1wuVjl9Y4sHgG9C0oEBIYwEIU4BoweRM4vhXgWJVoSjYzLhgMbaFkCzCsNBiUFM4TUDFuRQ9FFFs2iLOS5Z6Jw7L3QdexN+y4yQoOkSJfZoxCQthOpG4yhscolq4nLgTvVFRdRwkMVpDEfBctaGNHSJ4fB112SLczzCISRiJaQW2KmO0yDC68mADM2TvhmZDwPJgPIxqFiMcRuRSQNjwNBIEIJSpTnYa9k8k6wcErsmbF5HpDibZcvsnFCtRBgmyCuljXCSiTRoWHiiNEIaJH4I3miWlZCGvDRoQxZ5iSihoyJkA36CC1GjPeonGhUITiQ2ygV5GQz1w7mSzOljy0LI8DzwY+DE1vDFqouYwsZ/ASQeX+ACApP/AL+2OlHCQyEMv0Y6m1y9kwqPNjKEkOChvB5Z8FzY52xvNiiNPJJUjwL8fCErQk9hsEvZMINwL4+UNozgiFAwKfZhAnhI1lEySV0eAk0TrCG3MDDlDfAwGJGoxFHGrQ7zKcGNy9iP0hRX93Uyh1OPyVxNeRpCdO5GkSnJ3PBEaUlrbFpBLDLeCVX8DOmxoSYRYra7FPFjbRELyjssEiN3RJRSgXAyaWZH2LjQuOpiRsSdiOzYDdRrmKlMiGMh50FY1gxKiZqM6HsW4CRRThmmJAWeUrPCK0xhjRThdseVLtmtm68bIR1Wjvv/AEMO7ETGRu/66PIKLa3FDcigSWWEh+w5wYmrgS3H4Qh4sTNdJivMKNi2mhWSSlQU/wAsjd2Q2Wh0zX18Fw1aJrRLojwQRx+RKwzyCXs2TN5X5Nh4qn2GYD+SpxEkpCRYtKSwi2Q2UwlYSyW1/cKAi4P+GLVkj27/AGxJYwdLG2JE6imPIzVrPY5InDPyNw/0QQ3Z1BpUsngohIkgvI2TUWS5cEo0CqpL7FM1YbSUtZOXZvhEECLZJo6A06GG2hq0QaItEiH8JaYkBI2bZm7E9pLJDwjvxiJxgk3gTfqV2LBsltjk2V2AOnlsvx44VLye4AEJJQSlS0u+Em5ViUwHSmCKLAqR6WBznwTTejLhLfouYshzIkon6EhVib6aFCLRKXKzfKyRYnIy1gaTg6BBrBMsESDAyZeIfVxrhDiXQxRvDE6EgYx4QJnmqPDd/kipLw/5onZnVCWHi8CY95ZRkydgtCVF0Km22wJV/ZHUF/8Ap2xY3UP0YX8iSnsT0dqgUjHkmISGiwsSzaa/Ikyz/PK3whfGCCLIIoRHBASwNCBgSkeByMJauosEtGWCrrAxG9iF7NJPENi3UvZxCGbtybfYhB9IeNQz3KTcJSKD+BS2UckYxJHZgmskHkamog3n6IlJi4zMkJLQq1oS24IQ1SEkGl9MhNm5ckVtiIaFaxyvlo3wuCEAqEEqwG9kGJcGcw5praY2RYEeCFBl7A76k6X/AGOYzX87P+hXQ0zEvWKR2TganMJHMstBdgXRWGNkxR0nB2McIpqEskbyXCybGxYknfYnmEUJe0TE/sSsshX4FnwaZjyhZHgXw2aMOEg7DEdhlAlFexw8GUeOPHBSytEctkdthF4wKfdD8kpS+3j+RtlpO57ZgS3LJ9jkmcmhCCwaMfbFDgXEp9jopJDdZGteTIlEEG6JCTNEhPyKIbDike59Cam1AmsE52TWR9BogLaeFYVQNEC4eBfB8FgRCvIuMG0K9AojyPBlHjnEWi4/mEmzt4ofkRYGO3hIyqk/K8CzJShIqP2aLZB5FRkMJyryLKRKx0pxAw7NJibiFfokIkSS39ENImNWXnbK0Slkdq2MRdo5QjXw0PPC4KnMbUpDiSFIoPHG8EyMBT6McxNCCPQxkatW5IRApNvq4N6i/TQ3JIk11giipgwXowI/+A/s2RwEr8iVNMjMcctOBsiA9hP7wKHkZt5GnKh0OIcowjwh6sgK+FA/RMcLIjXweB5NCwIQjAIUgdSBIgbGkfY8GceBm20OSQ2ibbC6bD1cQzymlQenRSX8m/0jcQMudCFUweTZSY28Y5kY1mYHkUtiawSZ5BOHXC84FadshJDiEDrA0rOckfg0hZgRzHLVCdiELJr4aNmhY5S1qGxy2No2QPBnHg/YHZ3sN0huQ7tF5ZYg52t+El/YT+Y6lyMaJpmRKedi6KEiScMqzRCyFOkNyiBYyL9iWl44J2ZKxJNjvI8aH0QPMlDiKFwhfHQ88LAxD4XDGYfK+tkYVBzQ8EuMm5VsSa8A/v8AsW1zhF19sfkjQqcDccbTErnI0VJIUMRz/AmYghEvAjUTYq2UTJKdENMUESpHEJRJN0YthZDY+jGTzzIhcb50PgscIePgxlGMSkhzqxYQyiyeftkvyOHbcDKT6JGkfsWE1JdCHORPRJInCHcUMMuwoPMDexlp8DePA7VRbJh0SohqyS9mvZHQUptSP+Bk0kRKaFj0aHwhGvhoeeFjhfHRm48QkeTIraGWiNpkgHQhXN9CWl4G3MuSiDfDENMl9oiz8EnETYzLIcHMZE7KGxWQoslmMjegvAU478CSkjEmFJhKGNISXXnhKB/F4+EjzwsCEPHC41z/ALY5/G2A6r4aA/5RA6tkoRItOHZZWNTPjjaJvY/BiwjjZLxQORSBreOhfsFOiyNWIlE+RMbD64drA1NoR2LtkFzx18Hj475EIePhrjYn2jQM1OGysDYxUT2xo6nEib+ov0N828HCO8cH3JkMZ1vdkaI0OI4OM4JUoY5DWSHQhJNSNQMM/RZEhYxVxiTY44//2gAMAwEAAgADAAAAEIjOXTE4ULRBbVPpE/Co2DpB7QFJhfBr82JZgkzCTTDwYqOgcoDzIorAAJRTljHLTWGm1nDCO6vaID0lBsVqjOPIMCvk9UGHh/6nG00Kidbbvt82JABEqJqvNZw4jin+2nJqM/WKpXF12IB8j0b6RdwimbklU/Qq2deKnLiUTPUQSBhrYYzJINQ9ek2zRfLldSi+riE5oz5TYlbVfrciUP6ta8gsqkKMwTigsxRqIjajO9Vv/K72fqA+v93MWTociGK7oxY5u7RKc5UetjquUwDBIO72EDdeC1tLG1jsmcQ6O150Ws6dwuX2GFsqYV9YRLM1uf08T33OV+ZUpULRQ1zQMzMwIC0x1h4PE3U6KcGryKl62rkHzcMF9pMzvAvAcIAo+cgi3P8AqJmH4LtgHtAajsRCsE1DGaAJ6JbyBffKQ2HD2aU2kdzEk3YOb/Q4rxkOAeBOc5yytecKpDjZnk4JZUBmFrY71vm6ai66+r6/8uqsHh0mxcFePhe18hleFmc6RKtrPKBcblVPsBtwfMm3X88SV2QZCpxqBbUVCHgyvgFm9HhNd+61tcUW3kizgwyKItQqvGYIViuoV72ZSWVGVXXB7AmItzNJbDt2Sw8lLNE2rWbJgFu2VheYHLn0OMgwMTj2IvDKBpzQvOkMmlmZdntbM4twQs0+dKNhbYTZTfvFvqTBRxSqaJb7pfo/zy58LBeCy74U/j9ygRabyG7CZNRhJqXsUBeGRGrIpfaXBLwahG2SBKh8XwCfNIwzDN3eZ5qkaa1LZazj2rQwz3/MkgJxppYE0CIrrgGkTi7CqiizwCCjmeUDOegTMhvaU4Ky9ZAwY4wU3rWEjZvZoMF+LNxE5ZYaTqdiKQY5rYnwljgATrxAixb2vZpTAD47hm01oIb/xAAfEQEBAQADAQEBAQEBAAAAAAABABEQITEgQTBRYXH/2gAIAQMBAT8Q1h2CKSRtv7DACDfYBbrLJv8AsuA9E3nYZ5CzOXgizAIAty9tG67OonsYl2eNyWG3yW3Rjs3g+Ek4LObOAW/zKEIsdMnN+zZPkXqS7ePcecHy8HDq/wDOek/2Slgd2L23i6cPyW8tPVmxxv2cny8DKlr/AGXXPiHA19nq7eXV4HruO4f2TEDiOxsdLLI+Mkki0lkeuM6vN2xf6Qk1xDL3BNCXdsh0TVrCl2sy6bCz4Z426l557dcKPyF68F1EVhdJY7bvZLhnCcF28s5Z583nl5dGX6N0Lt0ghwkN4UnbvGfvIu5LOU5Z5fV553hjeOpnpiDeK9wkd2hDWLLpLru2QjLgOHlJJWQm88oLNL/SHcgJ7aMLXdjyQyVYziPlndl2SftnL7yzLF543iwgC0NijZIQ9jyQROrx1JOL3bG7MmezcmvD8ZJAz4f9QKSA4OpBxGPudmTovRzoZdWm1HiSQ7C6XY8PLwkXj4ABaQmIkrL1xLoYQHu9ZP8AqOO0dXbJ0Wva6KW8vDF55NlEQg4vfALMlPCHLZf7Q8DAtusT338sxeZicrFFquwovaa09nF+EUwx6bPZAzZ9SyTtgQu+ThLJjixwDqBlhm37eF7k64Ptlp+zmHLpEwnc85iP49mASqFzLe5WcSzDuTDYDyG9tw4A9szCU+zyfSM57oEaYewFQImT7lkOz/k6NLReTjyW+22zycnAPj1DDYYbC9X6SiXm9cT3jtEjuWvxsPD8pJw8DWTmQHEIGQzpCmGd23VjtqGR6tG/LXjf4ienAJHgt4jaoOZPDLzwGSdzck4Lua/BZsET8hi9v2yaR/MtCMYPB6SdI4yW8NZIDNox8EW22/XdrwFD4SAeQJjANLusIPBeZ7EB8n0xzvGWcM50eRPeMYGWFj236fWJjk5P6LncF6t4JNt9U2jgU5fhfgcHwcH9cjJBh04UG4jkzmA/6i/eM5OCf6GB2/OGh1fslupawwP5kfyyw583SJG2Wti/ZiJ5OCP7+bvMyN+cMR8HJwx8H2x1cJ7R7PH58MRHwc//xAAfEQEBAQADAQEBAQEBAAAAAAABABEQITFBIFFhMHH/2gAIAQIBAT8Q0/sd6sVsjqcCLaUnd/i7rodTiebHs3VbOwYgJioJYP8AbeH8k8a2/wBQRk7s/c4Qvt27esu11gIhOiDaK9L0PtvBnu2HBP5OdtLeWzIQjKGajTDqXAD/ALOOyaBLMh3n4kz9nJBxvG103ZHXCEOi7tumDOZrAayDFmNrV9n8LbHcPGRRGdw/Huy1d3YMOdt2JJbOprf4mV3BnYdroZm8Llu8DkPDEuoI9euFvUhR23ZnEet4cE9nsIfrLBPRgLS1aPIR7AG8bwc6ycmy8q7my+pEGIs47kpwhDkHLvgbY7kkHIdODgdssvD8Ekd0vkXuTMLB1DqFmQHA8IB3Phsf2YxLw4xHBDY/yYNn4XhmthZXcvUHOPsydeSzDENkPbe+pMEaLInhr2jg4b8lsE/hl1DDZ9rsRnct+SdxiLTHVv5KPcvRbdNttsJDDkji+/gCDTuQ1NUteZHb/U4shwbBIR1kF6lWxlsQi8ckWvkzn8PNiFsPm7Mi2GGywNnhICl5j5xppGaHcPqX9Wp5a9R7dS3kb6fyDJ24CuzLuAm2AXjgd7ZQBxxQqTPRa8eSewXzdSPtnzg4I5vB4/P8Y8Jso+fiOiQ1lhhXqTOG9Qux/S2+vxmM9ajrSPi+iI4WKGHWWy+7DoOuIeQ92XWSipDs/OxwMeG8y7cCZQT03mzh4iPtl1HTqe53YWDsjqsXM8HHaWXY4WFiw7nsMtxJtkQuBvyQ6n6SYJYL4IfWAOiW8vBwJo4CbxOx5dMbxtzdnHZP6jqDY/IdI23b2Es74dLeH8H8ZL2Q8G8R1Ze8ntJaCF7vHBMlwaPKz0JiZdoiZDw/gy0kbwZYS7ZGnzLOk992CkB1KT5Z3xAzhPvDqAEzLDb+OnjB+2+BeH1J62IZ2Zny97qyZ1KEfDBqBNlhwwSzGrbDHIfJP5PgLYD9lHcj7fQiN8mQ9vpDM4MEH26S93bqy71BPBksnqGGPwh/Jb0vjXwTvGB4xPkF8hdG8zPUfzMY+Rt8zy11fCDhnuThngttsng3Y3ccJJ+2fWRinsrRsX/hPRA+8v4Z5PxnGWRvok98B3ddQMOC2xBt/bVMYd3wQ8MzM8PJ+92GLot6vU8JdY9Ly/me4LH4eXkcH7IMiy9N6tG+Ti6Daj+S29TxknDEf8Btf7x6gfeCljLoH8vhHDbL3Hk8PDPJ/wCXuHziW5Bnc9Y4Zm8cMzPB7P8Az7Me9s3b0Xwh1+GYRJJMnn3PH//EACYQAQACAgICAgICAwEAAAAAAAEAESExQVFhcRCBkaGxwdHh8PH/2gAIAQEAAT8QTdP4gU0xe1QD1DaCMPNlDsxCFJm4KTxOM5Zg6iIhzKA75grEWKgWqZpmWhuXyqNWzGVm+HCUMEd26uUArj4T0xZRMSxbiOo4R8j/AIm6xYV6ailDXMdh/wAQKoXGJnlTre8BkYGCF3SlUkfn4zyqiKKVVpXiHgSxa/SGU5lLu54Zl8pvm5ia1KCm4I70Ti9kQeCkrMQobo4gUZsc1AOy+oLdiGEMKl5tgbVohz/EqjX1DINJXXSZJu4s0UvqMBhKsMS9K+LnIuAQWygGK1BzCkFJQQTuUjqbZzHW5ox0mC8ER2hCx0bIFbIaOYm2JStysWxz8u8/x+5xgR9mSV3TNPeIooOsTmzDioHKxcIKJrn/ABFkCt5G0KuvHEGSfib2/qYcsrNmZb0nJBTqbx+54ZV34gpw31KWxis1BbGsXBwd3uHK76hQ6vmKqN2bmbbfqAS3EeYQXcLuSFu4EpX9zbUwYYJYVFS2N4gKQxGErmLDXcVgrQR4wy1uAKl39Iy0FwyMtVGIzSCzEVTAW40jEqciGGGaMBMVOTiwi7P7jnaPwv8A5H1WDZwmYFxkn9RaajjY5hBjNXpMMHCDB2mSNDLe5hY3rcOXE5g1FT8jV/BqdvEVlXA+wymhddwWAb5lUo/LKCAQqg3vlMgL/Cf+pMH/ACjdOX5j5PzDLb8zbCggyk9y1v8AmDcYIyzcBXEZlh0QkqiqiGJEIAlhbOAYlvMG45RgcZituIMFsxMxmALfhKv4KPwB2qXa+KuGTS8/ghot4Aw7asg8oRIbd5qKTaCi+HEVJWm+SBudczF0alEq8hqPN1NYQwTm7+pdcT8J/wCSsOZnAP3C1XGYwzmZSmpg5h8gl0QxPCzwsVXMexgHMEbZqrLCczOlwwRMSYQzCgSPK6jvHDFuUxAMXuJfPceaq2AXJYoZdWKll88ywLjnCF2VRa8ItYCNMmOUMKrVD/Ez45IyXxiI5GKW+OZVWRT4qN2BFf5loihPS6/pmFJ9eSJYc3LdTKkaCtxXYKn3KHXyHGe5fxa61AHG4KGwIl2NRFQ0OotxS4gRohXTBLqKFhmYJxALdxc7iAtcxqUonBlnZiXuoRBVILdthYrmXWB8MLsCOpWYnMsGCrLVmA2my5ljc3OxKVllENT3YPYWSghM0xhKyIlE1FJfUKPHXdkpyVKPRgSYWAqyeN4i5XH1AKvMwEvaQN5joZleE2lZZXPzbRmG4YXKOpYJuoLk4lFPgHAjK9xb3A8ZYCpYfACQdKmIIBykTVbZQNz3HZ/UWwmYZoZjtCW0y0VLrijRKdGAErGjQlDMVERovhFzLeoqpiAko2Oqb/mf+xMiMtTipridzCidO96pxAo5WCWkdzFS1Ndn+oQNWSuTPPmW5ohgU3MO3UINg3KmgTcvEEyMarEsoqA8wxCkviYlG5ZRiiCXbMFw+xhqnHwj2RRYZnjCksiDluZpR+4KaOI1Nt+JWD/MKq9VGbu4RAWxAHdQRVnqMuxms/pMAMdzLLJHo0hYNw0jymRNyNYsmcO5U6SMAPpNKNg81K621KmLbZEfqb2OiXoo16Lf8RgxrIPNn9RzZcSavayF3bprTKvEwbyP3FOZRfwZcTF5zEbxqZTRZOdwi4scRiFOIjgti4dTRmALKjaiRTYY2MQQIuhcy3mXxcMHMNVyzlopLAQzF4qZMwk7YQZGCgZjIrfwDEWgQCLuyVFggHM1ROI2Li0BzAiWsMQSyizO4tkstOfTRKpi9y4Cy9WS/G5drp/KtM2IAB5IK9VB+y4qN5xLAAjZFAbTgMRzEuEpt+kDV8yqyljYbhdQKbYNDKrLKINrzE4IBu5+b85uDVOYaTg8Xg+UxTGLe48QEhX8QnAzMe4YVrzC0CKafqOAFsOxdoRf6I5qqrFaghKzEcGIaDfiWQxE3hFqJjMSlTaYBpb3HnyfMYANXHF9wcXxBEuhXocRi1ddweJDknqriJpp6hKlr+GrI1NIujGIFlRyNH6JgtKDniNHNwWmzwzMWkZhaQDLzRNHiBlYbl01uBbUb5jAuG5z3ODzBbhni/idElMIpmOtwzSdRhMPxHHxBgpMocQarIUXcsh+41Fcsci6qebm4WeTywEKMlvLMVvqIY4GY7Uc5JQ1uM4x0WVagoyoW0Whg8cctE4weZg6eI5tzqK7YAFbdmJ9yh53neAsr/uI7qoHK0PRbO2Piw7xuIuzxILecxWJlqzdPsVAlzNAS9UMRQgGQfSkoAO9h9biRR7G8eJYFBJV1CjicwNuYajSKgSpkl3VwBKGZRRBglqeobh/ER0fYjRkfxGtZs1KAIxGOIp1NT4qxZCEl0SsinMzmrl5eiWa77mjcygq02VCX4Kiy7gYekogzdJBBUHH4TzKlLC8XLRYvA7uOuV5IiAzCdti+DqZ6d9rJnJbqqlcxhZv/r+ptNGb79RcKA8m4UFqOuoJeZ7AHvplAr+312v9JS8tcx7HMv8Aualp2zDGPUEE76i022n3abmHWQW55rd/caMBv+QNZhq7TgjdDhicG7NnJ8XAYDXENGIDa2QwZm5TTMpTkdRLw5gILrEf9BC/+qaFfxEQCXkIp7Mv9UfgZWvis2mGGY5aeWOI8dyubtYlIZjAVeobV54qWiq3EWDiZxlbHSCw6WjcFAairomOERGBCGbCjMYZMG+iBnBRc2mIle/xqIAZspQ6ucRZ/wB/dy7CnjqJTWb5Ipgw6M/uXrdB6ckM87ZbYefMbQnxT/C+pfETiMdQ5MiZzQdGmi1L7vMsTUQEdaWy/MLStJbaNWNv1UUpQhb3y/y6jYy3quYUijq+ZzErMBhfT8aUQwUQXVX6glPHEHJ3LW2/PmBqvOY0sjMsylTdmsqEFNLlgDUwYH3EaX3DjUOYc0NJfXmO+OprgyiS0oiJRiGscTLKxWV8Dg4alIaC0F7hAOCcxrbRdHMXvIcbz7hIP6MdnnuFTi9HUWmAEjJeniYNlyOgweql8QtVCv3Kn0hAW1XcKIaBTrj88wFkpvFDCAQWeeOZzUMC6eRnMFMGqtp5X+YFLckybVeR72RZEZrvgt5XDmNA7iC77VxEqmHJjZLW4gmFfc3iKjGpYsbA089QctMtu5ePgcx1P5cJWD8E4mJmbPwoW+YEBagwEUKJHCzzEysdkst5i+kutj8DUuor6L1GA2IAY1KfjpHtES9gO2oqXThbWeI1RNkufzKx2FoRL8QJgVnLMUmELRMyou14i6zBxbDUENDMQheAhbNIHEazEvYvwgvNIVSnZxMmgqjB9m5XkOqNsLmovy+jxLXnzXSAceGSN+FgBfTyORslKWUV2jjDkTDHEMyYWsjvuPzkAvLUAOQMVs7gbfqG4twbalHcHoxFHF/Aczi4qg7r5hr0S5oMOIOYNksAhZVDEJXEa4I0UHbUAiq9EEZXUASgdS5FuOxXLN2DMuTPMI4M1BHIcCbgvvO5V+ahwV3fEE6YZrVVze4sROEpf4CW8VkDxD0W7tKwEQd+YZaV23VEeDVZWMBgiNNAdXHJrhKvxdzGjYZYQ8/1NPJA2UZDEYuBCq3qvbD43E0XiP7lNS8DRjfPUJamiz3rrp5mfzKUpst/7xLyFK1Lmi+xaPBCNgdCDOX5iuwAEco7vybuNbOxt4JY/cWKdy0P6mKuVi7+EurupaYSvEEbK38BiVkR/ulOHM1vEqDCawwyAOYCAhcjXEZWrl5gIoyvUpkUeppxcN4H7j1zYuJtmSsGZRpHO8TcZXwQCh3GWMn8ytaN0Ecu5kaLdwMMrUApN38dLu+mZoDmaos5ilxdRRl9REV7ylbuIRCsX9yiRUp12PVCP4jhqusYL4/DHk0CTYOW3M5IEAAhoI1Q2MuDu4wEDNN9MA/izQPJ5MVEzUjgw6ioPAApho8wm+gCN5YUltfGQwzVn3mVwtCxZxv1qDNrFFo3ASs/AKbmIY+9yqmVrUFx48KsGDcIugXLb+ZoR8JnCimtvJHAkyC2stjAjQ7lQ0UgspYXFrhMJYUzK4bkE0FsKtDM2gvtlNR9RB4iYS+IkIWpRde4METY0Rmxu9DagR8q4VajSB+IYRRHGgxiVurlm1MMKazLYOoppsrfWJZRQQHlUGkuDjVH82e24zr24gjVveoJOE0F0Dc7Q2IU0+5UCUW7PUO1DDWL5qHGJw6Q+UfZoYM3VVdBt33mm/cczFeodNeP4lX6vi4GzszuOJoUfS6/MsBUA2JQ4l30J03i41pDlSKIeUvqIy39ZpZ/MLgrGWWK8zmlMOHuOz0Rz8HKaRY4gWAcbuM6rb1BrATidUIqpc3GyBl1liK5yzEJwxoIvxFWeZcL5gsxqvMOsgrMfWL8RwNSgNYXIPf+aDkoAyErHp1qIPK8kzDpg8dCmHiobIBrr4goQRYL3EhFaWm7sryIP1F1cAVez/SV1oBZlxGUl+DaMDKKDhKlIWo05vMubsjyhVErTCLEqacLl13BGWtHgU0f9zLQJGNtYNPuvqbm0qNvUDkGsXB1AxmA1TqapNBUTHC4ANgIzrJFl4ipuBmQrJcLLOoJZwxbA5PhcoDM1gU4uAi4IHqMEsBZlt4Rw+F0mHQP4iwXo9R2gahqUloKktZk7m+avhXEdf5g1dFzKq3lDEbtta5dotBXFS8Il9Ie2pbKItWMVfmUIQZvMGgJp7/mGtPiLAlb4IzoNahtbQjcC5WHX3FKXpqLuCM4DwNtebj7gapoE053BGA2uFa48WRGRY5x1j+ZrwDR3TUUvpZoyDTxcYW028Z6fEbKAkSsC7PUSyDgojKxAJLxVRs9IFmNzEBIDviMku5ziOYKvHEADxG7uIPMygTSVovcoLkh1vEemHJgdC2B1SDFsy8x88Goe0fc08Rqy2znbHhmyYj4cCXb5jnAX6lMtXCxg8y3MkG1MJXtrBLKtdXi40sR4tUcgBsCwl+HMMrDNXGU/TzKYVm2z1M07BJqmcumLFdUwA0kA20gc6v7gGDtM4coLqBo4FNN4lrhUybqKkwtR7CY+iBh5Bqj9Q78EtWEZMUmYfw+h5P7/UWbY9kGSVxZKu44a4/iOVXBFimFXuWXqfU4aczMzllDuaKlkM2YpgjiYs/SmRCVqDM6y9DzPYxDjHqZiNJxUHLu4YhHxKNCvMAWrfmN4xGu0TUzFNJshUQIMQZSLZiPZBSBafUWVJi3FlrAxcRzNgIqcrGdlOOOk+4cGMWwpdsbphe9V63j+lKYB32UXRQag2SC8t/tYT+aNDtfMS+IZoSywyR/wNlUdRWWNL8xx28S1moPh6lVoqVyxY+ACS13ZXiKYO6ww5Bq7QF87hCaX1fL1E1EW2wmP3WfMIRbO3QOa7thh4dtuX3iAG219tTTnTDOshBF3UtvcNy4A45mwVK6hSb5lopltkNKICYpJgUcyj1R4Qo5zNxNC9zVhBLFQRoCecTHXSNVVYsYnJO/mOrR3iCCLQZmKQtHCpQjZIUJbncQmcowKvrYS4JQpojjkZ6hJeyVe9+bh3y0ZgwH9MaCxTbgLOnmMjsBNLYDLqhvzp+o3CwpWPoXyeEWiqOrT8wY1YwAoDsUS8fAIq7VVn1MUQo1rosI4oSxJ+RFHBaaQ9dkFAKQASuXhAwnhOpb2EOQMpAUBWGnO40O2t//AI8RnDxTgJb/AL1Ak9rBV21z0RAVIWvQr6mByHTDTuCaIg1jUrkl9wDgjqjHqOym39SsWtw0tRBypXmEMMD2uZZV6j1MJiZj8HR5S4vUClpdNqjpxFcCn4iHtgDnEyBZWMMXZKPM2cHibKuoooX1DshLJYuM2uDN6gZ4Yrjn9ZhBcC3NJsiTDFe3t7l/bRrpGj6zMjV7U81SfwwNBtgLNfTV+4FtA36cRWC7LlJX5SG2lJ/lIfu+s5MpvUryZkoPtqPKBSmw8Bg+4k57y0fFBHtXVRfyzATlX8oWV4j0Uv48JiZyfsMfpiDLOqCv0Zbu0B7QvJCiRC3qPF3GAc0Ni5NwNUMcRDMCBawbiNbGYOT4TUuKgBm9zHWWHG5irMxcKlhiCkQsLnnmYrF5jElRmRNXuXxm4lAxORGcxBtfUY312yzailbJZAMS+aI43uXhhHbKYG/qZNjoIQp3/wCf7gHfoxSo3yWxy0tHg0nqE1jSbBBhwaFmYwJjkMO0wIbzs/EeukapgPqItVu3B9buYpr0FOa9xw7MDfi9T8EV1KFAs5Yl3FjdRwYwoi7PLuXjAXan3jg0lAT60epZsVLKPn/cLIKDr6Hhcyg/Xiv1dRrAApVUpHSHRAXCZMLKZldcfA0puaJRWMwo1EAEsK46VwX0QKsYD8cbTIWWwmZ9xtUoGikQg4PMprpFlUOI7ZaOogV7ZcKzwQy0WcUbaEymN47ZBcVFjzUzSwayXxKQVwoeIjRBYsldHLBIyANh5j5jc2Jhs9nERopqcUf2S1rhRDQyEKQUq+0PEELtDtisOEDuVDbcYyxboX6l6nNcyqtniAbYM9ev4vcd0oSF29i5/cqsGs3vmGKITnFF2hzrVBeGDQKhjsmDW1OYNCRuabmr6mXjEptqXeKcTEuB94VmOYIEvDAJ3DdOItUdR1HlNEizfmGN9xKeEGUn1DC9mtoRbkeoL2PuAscwCXU2SppDdrHZUOZA/EEqCXU4MKolltQByxTfHqyuWPbS4K+yZKodpC0eIibYJ+i4raxi7j0DxXEBS7iANmCU68TAckwyVeD3Mhe6hgFhq24j1L3a4PMRMSaUO6E7lubPszBk36G3P74IgY2VhuKtwPP3HdsKq2N3An8QbJm8S1wwwVKGnqAJBvEARmRKC4zBsJUJox4Y8p5j1dwpW6jULbjaEriVvFYkzOoZHwNFIO0YG4fMrfMS1FwRMSkWMNRQGyYIZdbl4MxQDVALbX+YMiHSaP8AEOThGNBeu8Szeqlteo8YgadLYcd7gLsnEA3Sp3B8QTBVgUKWpXUbOGpvInDxFEkgt+vMqUBMsl9Q16VDz5fETRtrW/44gXWMeI0iOIq6kMk6UxUqahglZuW3DU4qUBdwShL7gFXE3XfwtI8TCFwlke4WQcFMr6S3N47JgxXBrlXc7klOqiuG5lhIcRvLNxyBBCYYRtD8wN4iPARVgmCot4O8TLIJxzgr/EIRYrbiZ9XUoRiWgbzZUv2EZdHsbL/EHpVFeCs5MOGWK5oFBhQuCXrUoZbeyVgil9wBvXwdRvQEXXex6qUAVVMuEC3gqKYWbWhAvoC5S1UOxEujB4HUBbYbMRR5lYBdRMkY5b1DJmc3OCcxmUSkJpINOYgjdwI0hpvmGj4lUmr8DtbuNXNFywA1C0gRQwuZwM4NrCpwE+5ZkYlGSpEEgKbQrcszKrFLSI8LiVbBeUTW5uwZFYUy1TffcEB/a/PuUgW0gA9vM08HzdMIugTkVxcXsplr8yqEQyxZrddkGDgTHd41GLTDiC5tXUvlGIngNvvmNQHhC0+pbanISO0cMQUGG9RsTFtpKOoDCSvioU0EVjS+RnEMjjKcwlF25qDB5lHylxa8wCBA/cofUxJsnODVI8PcDAYStqSf80AM5bN/zEBaxEVzDeXMofaZTWZJmHw7Qi+ZmEacwhwrHUbBgoHMavtFtf8AsXWeaUNheYd19mbUVB3bBuFGNFtmI4OEiOh9QvJ1EwnOCtVAI6scfDbxKrb2kaGBoPMeBC17iIVuYxE8RxqAkpNRSqtWO86iqt7haNY7gYuBBaFRZRuVO5BEF7mt8QnD8BzPBbKz3csBiLC4C8MWj7nJjWco6x/tF+0vNnxMkWUGmaXFvBi5aSGhlq0baTUaFmWQ6mxmEEtrrXUSt7ii1+mPYtYCqpiIWxGszFmfVSiyblQ2wDE/dR8IDZbF+/8AEyR+1PUrH6uE8bKmnZcCeYDVRsjixFqsxzpvucDLsxiK2Wy6gwVa+NGoKjcyfEt4bLEfeOxU2mkHctdoe4Sh5jNTJDCCtmzEoRY1X1FmmDTeCoJPEI3b6gwZls/1NtylyqI7S8xwW2LnPtgqNcFqmYpVLU5jpKrTbsiCpXQ7iWYDeckSEAvdwHV62ixsyywxGDvRANXHBKarA7laX3/Zu4XRccNY5DL7aPJEQj5BZ4y+hgreorwHZ+ZdFw5ZP28/KTXTDIwCnHxTcQZcqYG4DeojW4I2sVWO08Q3RGyvmDC9x5+A5gzfMvg7hILPSupiGgAi9tPcuQu9xyMs0qBWwEiQIIxxj1BtsEtPyjhiihHWjZYBakiXTKU0Mo3FL1G6d+K8S99rmCVLeK9/8RbxuSSoUmym2Fk2+9XKMWniMpEt1CUJeyn67jAYwf8AmO3guGrys2jheJ3V9n6rziV6oOmC2eFYr6lIpzvVwh3pVdwSGCNTzxFIuHdVDgMMKMMo7i4jprmZY1BzPMvMlwlkCuiUwJCX3Hj6+KxUOYX7oHFL1VFSn6kVSp2Qawlq8xyafcM+77jS7yttNKmGSkbshrdwEyXGvnKkgQCsdbUrCA7KgA3zZlrjqZdMkWfT1zC1IeQcyssHGIAlK8wrKH3MFmzQbfb0QLWaErsq8vxbzUrSO+Bch/dy0KbJVxjhHAuuYuL7u28cUHWoIQNWBuYVa9S9Dg0QHCn1MzZy+FDxBACUwDFRDqJOd5slZ9Qcw1NgfzC67Y3Vr9xUaRheIyzxGTBKZlX2lhrVsycamQ2Mtl0qAyY+YMll/D+COpEvEVHuXOjDVplhiGSUNIwuFQGK1FMVvuU7hg+E3kl3cU8QlrvmKZYsweYjeSnb2ug9w0hQXk4dz8FHcSVtqgF+grn6LlqiDHlg8nOyZ5gMMZorFffPvmGRFVyQ4DO7O4QiHkwlVmjf2TPw2ix/MSXkmE0pPqczapQJHETeDcVuqlDlEC5zKBcOHj4Ob+EWtMoSQusHATJ8NJyiSNBu4ZNxQMyRbKMFWhlrcpeKCJkCeJSSrzVOUSd3z8WBSYsdNRp+kdOmpZEocGEqJZcCzQ+47WC5aL8dswIAEYvJp5fiGFbhvytlf1L55hrjK8D+4CdgCphwHHKNZVV7wjZEAM5vPEQ28DddSiErlTBDDS7jwPLKxSptyK+ZSF+pwCg/M0/WRLgmXsiFE2HIVf3LGXXwajiHJ1KJTHLVzhgTFMVsgpWN2SxCWxGZzE9/FziMp+YjsG3UGPSZ4Eqi0F7vCE4qsV1XJeAD4IqF5AMqdkQvDEg2MM4sNxwqUWjKE/pw3OQG+jKwyUbJfA76+oCruT6heCuDMoEEsAeNcHtmVbSi53/csvq4LwBtXrniMRUnw82vDhFnCxlz/cG6IcDEYDRhy4PJY08IIpUWzeiQG6pojVNZpiWN13G1RQ1IC30GBALDlZmAvWkumMQaKZWYiNJTMMM1vUcxV8HJZNsYYPiXQlKeYPxQ+YtJy+ClPcx8upYgsOBEYFEKlHnqPrD7gSVIz83FHHPcQGGCIJZFnHEDk8RlYqu44rMfBnHUqlVEuVrCMTFWXo76RIwLcR1di7+JlacZUOTl8xFs4g8Cba+p9vfESI0fnLunMC6spT+Ihvc5i6siguy8/wAwL4BiDwcwuzrvheiA2GW+IUAMPMHDRl93DChBvEsLa1tGBXTa1G3QOCXC1nHCod8PIlGCyly6CudR1HWZZmcoNTD3cN78Ez7kO2GcylTS76jSlYhBEbiyxw8a7gclk3cVJcDKJhRYAgR8zR/M1ZeFdpiwy5UyuHCKMX7jbgL4hjXcRDuHNqKlGJY2RJjliiWlAMvRefPAPuL5TutAF95VYIAkGVrt8m87qopapp+1wMZeJDEmnyuP3Ghh13L2Ha5fqCsyHA4lgDBqVLYAzncsyGsFrjVRTNlKsynEHwJxDsOL6zCpQF3WmoFVg87iKzoWh+yJDS+2sSjczh3BM/KjC5goOr/uIoTVuYJc27mUqa4igaZluoNyfxD0QPqI52mvELUaXU3PRrr4tmMuWj3MCqIsqi1Kg7hgQeUYVAs2RTOhEFYMuNTGM1htw/AKWCWMuWnuCoGGJ0tLLCCNTahDm6o2zGoXRLqXJGlu7Xj8VFa5gtG3R+cRpeLAH+b4ljgFzNtrhnnyyU3BXbTp4hawmnUahOqpdHfiWti7Y9bi1oFdRHlg3BF3Svbe3M1m+oiqx+ot4VcuaH1NhQec3LYI35cQKtInJn+Ydoo3AJKmx6grsCu4bm7vXxtNQKPLLPCWVOAiqo5nfESWpeyDxBY9imYn7xL5UCJQEC4uWQL9Slc5Yy7qVKnEDWsvTKXhzlBRk2RU2Uj+lNwYm74DtN3wbpvNCCavuLtWg34YirAKWv8AeOA3kL/g8sqYcNvmHtd4caj3bBt0bPIa9l8xuMjyRus6wQFGxfOJmMDAGnbB80Gffb6hd4C4W4W9wCt17lja7ju9YLZHaRtqVosa0wUxtWS1GhUGa3qCg1TI7uZkrAseWCZC7Y/Ff3CrnB9dxKGmlo6+AK3DzxBwlOYaYKcS5vUF5gA1F+B+pnhvuCq5vEqOf4lIDPUyWxBKNZTYEjW+2Mh36gXke4jjzKAqnuaJs8xHj8KS8T4lkUltvi3R0JHm4qmURzAaXsFo9f3CK2AgO0tnY1LNGwjLbLxis3ncUCs2jlGn7FHWWKzLwu+pdreJsxqW5RWLo9vmEXcgsrnMaKLR/MvZB6ZVBLMsKwcjG4vkWLvgy0g51fmANHBRr3AkxmoZTe8OJgBnIlrUos3iBViYxagKGDr/ADDbBoyWUWwO79Rwvi2x3ZuGVuHuAS35RIeMMKYWg/co3KgLA/c0xfuYoh7iBeGU5Lhjm8VbrBTjHISogHqa0QW7NS9RUsjd4pqTmNGorGVAYtVUhsqcxjeI6uYIo3feqIeGFhd/HtmwooxfY8hVsXQiHuwDnRfi5m1aeDgDoDBESBRxKlDJ5h1CxoO+5ZHVYd3NNy7lHBULAspnMrMqYZVBQm2SBeoK0W1jkwHuoZ5auUYoYS29VGQfAAltYDZfMOCAz1BG20tuPWFwiXWAy15htj8wZ/Z8NBnLRnQvUp6P7+MYR/CjWH8pp1CFk+5Wpk8ymLT5jmEPcw5ANXR9QCpJd9xoA2sliSwDUyphtVz3HCz7RBAuMLxA41OyZ4E1+MJmmg/MROWI0DJ+UH1FeS8tP7bX+0oBwOaOWXdxzwF12y3WZYcU4mZxF0dRYZrIOHmMlW74l2S7ZUW435iWGzBUBtplMZrY8zPFXohGS7oTHPkczoJp/SJrIDiuoJCIZRBy0lzXEwi1AcfXcxJQGi8WxJSvHSZOUzr4SyoqxBFgkKto25geb+BEwZMQUcStlgRiS94t/FiOiTDsfluEG/vcJBUi1FSrqLg/Y+YiyWqZpFIDh+5dFmDLlGEQCtxfsC9xNCyYHDM5xyP/ABxGpUGcD2+eh3Mka7nyF28oFGnWjxKtWpW4zZE28eYzjZVmhdy8i1cTIKoO8S4av6lWkLcmtQMS/bBlaxq5SV9Im3A3G5r3TQDEyq/ZHWXgyHcMrDvqLuzrWYgHVcvMA1yoBDYrHibcGaiEcs4NUjvEQtM7RQ1CYo0m2ZShWEy4nHfFG1cWsqUbIgW8w18ZNYgO09Re7fc5O+pQ4q81CRAp0ty222IbdVOfhc3yi/ArtVMAr0qKKQ5a23639Rvta8jKvja+JVocMI0HduA4PUxkjuvA9GJvOpSzCDA8y5aujvqHmp+YrcTQrtBBS61ClKVn3HvNLxK5IOR29RpSbWalp6mFGHuZqcw0oeEa1/cxLryT77zDAP8AaF3XiojiG1A7YLSJKNArzLQUdW8R4HO7vcaTzBzBsQbUhqGCxmElFtlUYFxFKiJIPgpqItaCp7SC1LeonuAQlNVTGDutRM7IXQUw3sqW/S4xp7ipYVqtHPmWNscztwsJnKE7JofKweCERUydHIetIWyRHRAtTZdQBhGlkRK3S55o2fJOTI9wNWyVmFdWIbliKRGJSIDz3KgdtmUMinLFRe4pVfLLmAugLp4iWcpnpAZI3AujctAFQ7KABuFCsX2nctbFtxVcXGJaCOWkBtFWnT/Uq1Y0NrUCqcH8wKIMTjDczRDUI5TSIlsEGSIZ3Bq2eCZRLizBHO8oagqoqUq+W58w/wCrF2QMo1eICLVMSI9Mea7TQjKTU831KmNpXHlwnwYnSj6DMTWKqm1y/mXNjfd8Tq1qaWXKjsVX87jE+ggHghWBlz6TJHSKiEkCS86IAwtIheVLfqLesOolpK9s5CU95hlqHhUQ4x5g4HwJZSNFZIm5lBuRFa6jdxOS/wATIYtw1AYrgr6lLmUbOoCgiaxBQvRZZHikysuKGYssaAmevgbI6hdw3Hc5Rng+A5xNItRTsI6qiyEaVeSUhRB9oK+JVfRG+bNGoC8s4hIBtAcyrF1DhLqteIpSwe5vH4gCTehl7eel/EoHi8v9lCtaqMBB6nfqCWsCvtzDhUHUaYKA8mn9XB9p/wBLx+qiXMsQN0Mb9SrKOYwYLTUbLbIYjUtQRkjsbNupnsfVSmCCysHgoHPUvU7XUzsI2yHuAugWtQKwHlrbF5MBnPMLP3eIMUVNfaYIDdVUugasUzZ21EpitbYtX4uypxmj3KRznMJ6nnGLXhpuCEbVCSrLuPyKKqFR6miImOSFt8vVJV5IWXsgCx2sXnDYAzVzKtqcyy+JX1WZao6YbU/UCQeG/R9tmJ29WfNtfuFBtDkepcKML2OJaPJLXUdoFKyy+3sw3ZJwF7/iD3/KRwPVcQKpYIqQ3Yjt1ajxL7sDtlpbWMQUKvOdRSoN9xqVL5QhhOqmxXnUMPAcpuUd9QD/AMCAFW554nmVWniBQnLs8f5mVC9PTAFYAgVn3AUK8xcGdM9SEx3uGERZmGyATFVy29fFYjodxcE3zJZhu6jgMJqVMZ6U9IhW/lAdMMW4wQovMobUKnhjjZUMfFvvmDYHU0y/yJxwYYu4CcUW/iBVTG2Jnb6U2Eog2FLyZa0oKlINL71MGgS8ysKUlVQW/qJKZoILsYAlBG4YRhqACmAbIrdPREimILBmCmFjqBthGUX7jrdvPXqOVQXGUMNb7qrjcoKGfE0VLLXsjYcg0pAGwrjiokq1WzMtYmDxFeomkpm1hVOYcwS4vPwRgbysERyhzD6NMaW8EK3iRdGVH5gBRUopsWCeWJteDUcMJMKAahNWyPA4Kj2oRzlAx/LMliNoIt+F/EWxaw8WofioDtKMjqXDs1SjauYoVrzLFm0eDiNNH7YWQ0fcLCnvpLC79ipmsAGczU9wZGBi5azDKXnuUCuQ0vL1MnF6A3cYAh1AGr1cRkMI0iYLoczUGHNR2Ypk3BjglZLz1FULu3XNxrkB2eYrZF9c4iotDHfqUXRnuUcfmWu6B7lBu7hs+IcRIDMrEp+BQwcsQYYiiN3CzDWckKk33DRG49S0a5fCr+AWKVhJkYwLeZZAXSZGhIotSOmYmYObBDr/AK5Xg/nI2H1C2+C3AFV4lZUUAiVa3NSttjqmFGy/uUCjCqu8csu8mO4dMES5CowbA4p5hvpD+IaD3AHJcQt7ExCl3CI6gkJfqLo6I6LDuA5h/T6iAI2bvmWNQPH9wiHrzxBGl5CrlDlHOLYjQ0JaXhPNRGrt02ViXNigu4NLZVbvmU28jxMnFfcA7PwQuoCz4jHMXEV6mXVjfCN/CNMMtkw5vDMoHysWr9pKViAtDLZHEQSzBklgYeZm7LJlMp49zBaH+0QRPCLqv/IO0EFbC/jDQ2Kp4gHuaw9y1GldRaiT2iWt1qFm2FYMZgWx0ZiM2FS5gpWVu9yjDIW/qD5DBJc1r3MF/ZLDu4MbWoAG3ioBoFml8QAWqaZdyVXbBQPeMR4WV6lq95kgg2nuMSZt0OoztIG5e+Mm7mRthyy0ka2XCW3uAhk+GxGIXFO/lS0dQwCYkWIKwUfGyP8AIzlP3iJQHgheWiEVN+0ULK7ihYEPjDGALW5a/wC3G+3ShxSqiMpXF2xEzuRF7eKhZUWMVIMRBROPDlhyMX+JVf4njzAFLVl7jLQi4hXQPEFisAmpUgo8QA3WtMCsr0nEDxH5KJZR7f6lCmR3UQayVqYvO76lr1GKo5jtKDg4iE2OYUqvhGHiZu/olLZrwgAC9wNcEjuO44VeZuLERcS4dwMfANp1Ns75gzAQWQZZKKzKkucsmZIIbdEGezg4l9hMwcLKXkUfzM9lHDk5YxKBQU6MEvWw2olDK7KJaYN8+Y7LVFig9rEAUYIFEgLnPc0C3sjrSYlzSB0zANitB5mPbdXM5SqghVZBGoq9lpQTDxHZpfEQyCYgFcxI0JjCQsYYM4JbgNEGYpdfuGyLcqwKhulCMOUWAEtQOsTUXCbUpEIOo1ctiWxiMO/g18FlLxG3hzUCGojWSXiEXEu0RwXMVMlgNymaoIkGDSYhEXUFQYlYFFR93/TChTcLnNQEUAt9x09nR6hNxQalYZwdxTbg8QqKaiDeUNdy3IA5MRpnlm2qL1LjR3iXpbUrZKiC7GfqCFyCjMPgUyqt7e5QCI7p3BZyGBfEZ2qN5xEFutdTIjGxcCrtdwQYMXFtFJyvEpmW3cuG29rC3MPMyBpVUri6lBKi11MLV/qA3AgNECQ7lsHE0mSqUhNs3flHM6RnKbYmIqW0o6jvlUFymxhxLo0TuAZE5lLOHHtARLVuNXRyQ4lbMu24EAilYdToOdzNV+PcRUW1AHb+JSYquKto+oFlN/qaa57hEjjppXAi7D6shFa1LNFh7mPDTamBmOTzBmF7S19B3BtXZ8wzIDeBrmNby6OZnq1h3NmqC7hVbdSymraLxiAYAWCs4pgZL4iPLURLbIcMEUqHE1R3mUdQIgEsm5koHOJaswXIbhhjuO033Mr9T8AlqOJu6aVjet5CLywNXHEopr+oDTBR3bn+5eV08oQ1b7RtYNEt0hXcTC5x3LgOEvLN32wFUvpKNUVj7ic2QaLl4hrKY7lCK8gRCq48A55ggAXe6IEMIDzEI1gJwscLlZCvUrRXK4gf7RoLl0UQ9YG25YNCIV4lWWWOaj2FPMVuMC3UpaKvctTLSxTAiqqJabiunRP/2Q==',AVATAR='data:image/jpeg;base64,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';
+
+/* ================= data ================= */
+const method=[
+ ['Ingestion','Event-driven loading from S3 and SharePoint with hash-based change detection.'],
+ ['Chunking','Fixed, sentence and semantic strategies, chosen by measured recall.'],
+ ['Embedding','Azure OpenAI and HuggingFace models, refreshed incrementally each night.'],
+ ['Retrieval','Hybrid BM25 and vector search, re-ranking and permission-aware filters.'],
+ ['Orchestration','LangGraph supervisor and worker agents with checkpointed state.'],
+ ['Evaluation','RAGAS, LangSmith and MLflow quality gates on every pull request.'],
+ ['Delivery','FastAPI in Docker, shipped to Azure and AWS through GitHub Actions.']];
+const jobs=[
+ {g:[['Agents and orchestration',[
+   `Designed multi-agent LangGraph workflows in which a supervisor agent breaks a request into subtasks (document lookup, downstream API calls, answer synthesis) and routes them to specialist workers, with retry logic and checkpoint-based resumption so a failed step never restarts the whole pipeline.`,
+   `Implemented stateful memory with PostgreSQL-backed LangGraph checkpointers, so multi-turn conversations keep their context across sessions without the client resending the history on every request.`,
+   `Wrote a model adapter that lets the agent graphs switch between Azure OpenAI and AWS Bedrock (Claude) without code changes, giving the team a working fallback during Azure service incidents.`]],
+  ['Retrieval and enterprise data',[
+   `Built a RAG system on Azure AI Search and pgvector from the ground up: chunking strategies for long policy documents, Azure OpenAI embeddings, hybrid BM25 plus semantic re-ranking, and metadata filters that keep results scoped to the requesting user's documents.`,
+   `Connected the internal policy assistant to SharePoint, Outlook and Teams through Microsoft Graph. Every request goes through Entra ID OAuth2, and results are trimmed to the user's permissions before anything reaches the model, so nothing leaks between users.`]],
+  ['Quality, evaluation and safety',[
+   `Runs RAGAS and LangSmith evaluation on every pull request: faithfulness, groundedness, context precision and recall must all pass a threshold before merge, and MLflow regression question sets catch regressions on known hard cases.`,
+   `Hardened production behaviour with output schema validation, prompt versioning, fallback model routing, guardrails on sensitive topics and distributed tracing in Honeycomb, so on-call engineers can trace a bad answer back to the exact retrieval and model call.`,
+   `Built a shared prompt registry for the team's internal LLM platform, with version history, rollback and A/B testing hooks, so engineers can swap prompt versions in production without a code deploy.`]],
+  ['Platform and delivery',[
+   `Stood up async FastAPI services (AsyncIO, Pydantic v2) behind Azure API Management that pass requests into LangGraph graphs and stream responses back, running in Docker on Azure Container Apps with autoscaling.`,
+   `Replaced manual deployment with GitHub Actions: each push runs tests, RAG evaluation, a Docker build and promotion to Azure Container Apps, with CodeQL, secret scanning and Dependabot catching security issues before merge.`]],
+  ['Leadership and collaboration',[
+   `Leads peer code reviews for the AI team, covering input validation, exception handling, auth flows, sensitive-data logging controls and agent graph correctness (tool definitions, retry conditions, human-in-the-loop steps).`,
+   `Works directly with product and business stakeholders to turn natural-language requirements into agent tool definitions and retrieval scope configurations, reviewing working prototypes instead of written specs to cut back-and-forth.`]]],
+  t:['LangGraph','LangChain','Azure OpenAI','AWS Bedrock','Azure AI Search','pgvector','Microsoft Graph','Entra ID','FastAPI','Azure Container Apps','GitHub Actions','RAGAS','LangSmith','MLflow','Honeycomb']},
+ {g:[['Retrieval pipelines',[
+   `Built the company's first LLM-backed RAG pipeline: indexed 40,000+ compliance and financial documents in FAISS, retrieved the top-k chunks with LangChain and generated answers with an OpenAI GPT model, replacing a keyword search tool support teams had complained about for years.`,
+   `Owned chunking and embedding strategy: compared fixed-size, sentence-boundary and semantic chunking across 12 document types on a held-out recall set, and chose the approach that cut irrelevant retrieved chunks by 38%.`,
+   `Migrated the vector store from FAISS to Pinecone as volume outgrew memory, with zero downtime: both indexes ran in parallel until recall matched, then traffic switched in a single config change.`,
+   `Kept the index fresh with a nightly job that re-chunks and re-embeds only documents modified since the last run, using hash-based change detection.`,
+   `Built a Python and AWS S3 ingestion pipeline that detects new uploads and triggers chunking, embedding and index updates with no manual steps.`]],
+  ['Agents and APIs',[
+   `Built multi-step LangGraph agents that call external tools (database lookups, REST APIs), keep conversation state across turns and escalate to a human when confidence drops below a set threshold.`,
+   `Exposed the RAG pipelines as versioned FastAPI REST endpoints used by three internal portals, with OpenAPI specs and JWT authentication from the company identity provider.`]],
+  ['Quality and evaluation',[
+   `Built pre-release evaluation pipelines that score relevance, groundedness and answer completeness automatically and publish them to a Confluence page the team reviews before sign-off.`,
+   `Worked with compliance and legal teams to define good retrieval for their domain and built a 200-question golden set with their experts, used as the benchmark for every pipeline change.`]],
+  ['Team and operations',[
+   `Mentored two junior developers in Python best practices, LangChain and reading LangGraph execution traces; one of them took over maintenance of the compliance chatbot.`,
+   `Wrote runbooks covering index rebuilds, common failure modes, reading LangSmith traces and rolling back a bad prompt version, so on-call engineers could handle issues alone.`]]],
+  t:['LangChain','LangGraph','OpenAI','FAISS','Pinecone','FastAPI','JWT','AWS S3','Python','LangSmith','Confluence']},
+ {g:[['Machine learning models',[
+   `Built classification and anomaly-detection models (scikit-learn, XGBoost, Isolation Forest) on transaction and customer data for HSBC's anti-money-laundering and fraud teams; models ran overnight in batch and flagged accounts for analyst review.`,
+   `Handled class imbalance in the fraud dataset with SMOTE and threshold tuning, bringing the false-negative rate down significantly against the baseline, the compliance team's main concern.`,
+   `Built a K-Means customer segmentation model on behavioural and transactional features, used by marketing to tailor outreach and by risk to set differentiated monitoring thresholds.`,
+   `Developed NLP pipelines with spaCy and HuggingFace BERT for document classification and named-entity recognition, extracting parties, dates, amounts and jurisdictions that analysts used to pull out by hand.`]],
+  ['Data engineering',[
+   `Built the ETL pipelines feeding the models: ingestion from Oracle and SQL Server, feature engineering (lag features, rolling aggregates, one-hot encoding), schema and null validation, and clean output tables.`,
+   `Set up automated data-quality checks at pipeline entry points (row-count thresholds, null-percentage limits, distribution-drift alerts) so inputs were validated before any batch job ran.`]],
+  ['MLOps and delivery',[
+   `Deployed model inference as FastAPI services in Docker on an internal Kubernetes cluster, logging predictions, input features and confidence scores to PostgreSQL for monitoring and audit.`,
+   `Set up MLflow experiment tracking so every run logged hyperparameters, metrics and the model artifact, letting the team compare 20 runs side by side.`,
+   `Evaluated models with cross-validation, precision, recall, F1, ROC-AUC and confusion matrices, and wrote the evaluation report template the risk governance committee made mandatory for all model submissions.`]],
+  ['Reporting and governance',[
+   `Built Power BI dashboards for risk and operations (prediction distributions, anomaly-score trends, false-positive rates, daily flagged volumes), replacing a weekly Excel report that took half a day to produce.`,
+   `Documented data lineage, model cards, API specs and evaluation results for every production model; legal and regulatory teams reviewed these audit packages before approval.`,
+   `Took part in design reviews with data engineers, auditors, legal analysts and global risk teams to align model inputs, outputs and thresholds with HSBC regulatory requirements.`]]],
+  t:['Python','scikit-learn','XGBoost','Isolation Forest','K-Means','SMOTE','spaCy','BERT','Oracle','SQL Server','FastAPI','Docker','Kubernetes','PostgreSQL','MLflow','Power BI']}];
+jobs.forEach(j=>j.b=j.g.flatMap(x=>x[1]));
+const jobMeta=[['New York Life','nyl'],['Techsters','techsters'],['HSBC','hsbc']];
+const groups=[
+ ['LLMs and generative AI','llm',['Azure OpenAI (GPT-4, GPT-4o)','Anthropic Claude','AWS Bedrock','Google Gemini / Vertex AI','OpenAI API','HuggingFace Transformers']],
+ ['Agent frameworks','llm',['LangChain','LangGraph','DeepAgents','ReAct','Supervisor–worker and planner–executor','Function calling','Model Context Protocol','Checkpointing and memory','Copilot Studio']],
+ ['Retrieval and vector search','rag',['Azure AI Search','pgvector','Pinecone','ChromaDB','FAISS','Hybrid retrieval','Re-ranking','Metadata filtering','Chunking strategy']],
+ ['Evaluation and quality','rag',['RAGAS','LangSmith','MLflow','Faithfulness and groundedness','Context precision and recall','Regression question sets','Prompt versioning','pytest']],
+
+ ['Languages','eng',['Python (6+ years)','TypeScript','JavaScript','SQL','Bash / Shell']],
+ ['Backend and APIs','eng',['Python','FastAPI','Flask','Pydantic','AsyncIO','REST and GraphQL','OAuth2 / JWT','Microsoft Graph API','TypeScript','SQL']],
+ ['Microsoft Azure','eng',['Azure OpenAI','Azure AI Search','API Management','Container Apps','Functions','Blob Storage','Azure DevOps','Entra ID']],
+ ['Amazon Web Services','eng',['Bedrock','Lambda','ECS','API Gateway','DynamoDB','CloudFormation','CloudWatch','S3','CloudFront']],
+ ['DevSecOps','eng',['GitHub Actions','Docker','Kubernetes','Jenkins','CodeQL','Secret scanning','Dependabot','Honeycomb','Splunk']],
+ ['Machine learning','ml',['scikit-learn','XGBoost','Random Forest','Isolation Forest','K-Means','spaCy','BERT','pandas','NumPy','PySpark','AWS Textract']],
+ ['Data platforms and BI','ml',['PostgreSQL (pgvector)','DynamoDB','SQL Server','Oracle','ChromaDB','Pinecone','FAISS','Power BI','Tableau']],
+ ['Automation','ml',['UiPath AI Center','Power Automate','Microsoft Copilot Studio','Power BI','Tableau']]];
+const cats=[['all','All'],['llm','Generative AI'],['rag','Retrieval and evaluation'],['eng','Engineering and cloud'],['ml','Machine learning and data']];
+let projects=[];
+try{projects=JSON.parse(document.getElementById('projects-data').textContent);}catch(e){projects=[];}
+const LOGOS={
+ policy:'<path d="M16 3l11 4v8c0 7-4.6 11.7-11 14C9.6 26.7 5 22 5 15V7z"/><path d="M11 13h10M11 17h10M11 21h6"/>',
+ docs:'<rect x="5" y="7" width="15" height="19" rx="1"/><path d="M9 4h15v19"/><circle cx="20" cy="20" r="4.5"/><path d="M23.3 23.3L28 28"/>',
+ shield:'<path d="M16 3l11 4v8c0 7-4.6 11.7-11 14C9.6 26.7 5 22 5 15V7z"/><path d="M16 9l2.2 6.3L16 22l-2.2-6.7z"/><circle cx="16" cy="15.5" r="1.2"/>',
+ match:'<circle cx="12" cy="16" r="7.5"/><circle cx="20" cy="16" r="7.5"/><path d="M13.5 16.3l2 2 3.5-4"/>',
+ globe:'<circle cx="16" cy="16" r="11"/><ellipse cx="16" cy="16" rx="4.5" ry="11"/><path d="M5 16h22M7 10h18M7 22h18"/>',
+ claim:'<path d="M5 19l2.5-6.5A2 2 0 0 1 9.4 11h13.2a2 2 0 0 1 1.9 1.5L27 19v5H5z"/><circle cx="10" cy="24" r="2"/><circle cx="22" cy="24" r="2"/><path d="M12 6.5l2.5 2.5L20 4"/>',
+ lab:'<path d="M12 4h8M13 4v8l-7 12a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3l-7-12V4"/><path d="M9 20h14"/>',
+ agent:'<circle cx="16" cy="16" r="4"/><circle cx="6" cy="7" r="2.5"/><circle cx="26" cy="7" r="2.5"/><circle cx="6" cy="25" r="2.5"/><circle cx="26" cy="25" r="2.5"/><path d="M8 9l5 4.5M24 9l-5 4.5M8 23l5-4.5M24 23l-5-4.5"/>',
+ spark:'<path d="M16 4l2.6 8.4L27 15l-8.4 2.6L16 26l-2.6-8.4L5 15l8.4-2.6z"/>'};
+const logoColors={policy:'#7fd0d5',docs:'#d9b25f',shield:'#8ec5ff',match:'#a99cff',globe:'#7fd0d5',claim:'#e0866f',lab:'#d9b25f',agent:'#7fd0d5',spark:'#a99cff'};
+const logoSvg=k=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LOGOS[k]||LOGOS.spark}</svg>`;
+const safeUrl=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^#[a-z0-9-]+$/i.test(u))?u:null;
+const chapters=[
+ {b:'Agents',t:'Enterprise multi-agent systems',d:`A supervisor agent plans each internal request and hands the work to specialist agents for document lookup, downstream system calls and answer synthesis. State is checkpointed, so a failed step resumes without restarting the run.`,s:'LangGraph · Microsoft Graph · checkpointing · human-in-the-loop'},
+ {b:'Retrieval',t:'Retrieval and evaluation',d:`Hybrid search over enterprise documents, scoped to each user's permissions, with every release scored for faithfulness, groundedness, precision and recall.`,s:'Azure AI Search · pgvector · RAGAS · LangSmith'},
+ {b:'Classical ML',t:'Machine learning and NLP',d:`Before LLMs: fraud and anti-money-laundering models, customer segmentation and BERT entity extraction at HSBC, measured with precision, recall and ROC-AUC.`,s:'XGBoost · Isolation Forest · K-Means · spaCy · BERT'},
+ {b:'Cloud',t:'Cloud delivery and DevSecOps',d:`Async FastAPI services in containers on Azure and AWS, shipped through GitHub Actions with CodeQL, secret scanning, Dependabot and Honeycomb tracing.`,s:'Docker · Kubernetes · Azure Container Apps · AWS'}];
+const stations=[
+ ['top','Origin','2026','› enterprise agent runtime ready'],
+ ['approach','Profile','Summary','› loading profile and method'],
+ ['hsbc','HSBC','2020–2021','› scoring transactions for anomalies'],
+ ['techsters','Techsters','2021–2023','› embedding 40,000+ documents into clusters'],
+ ['nyl','New York Life','2024–now','› supervisor routing work to specialist agents'],
+ ['projects','Projects','Builds',`› ${projects.length} builds in orbit`],
+ ['skills','Skill galaxy','Expertise',`› four regions, ${groups.length} groups`],
+ ['ask','Retrieval','Ask','› awaiting a query'],
+ ['contact','Contact','Chicago','› open to new roles']];
+
+/* ================= render content ================= */
+$('#comp').innerHTML=['Agentic AI and multi-agent systems','RAG pipeline design','LLM evaluation and QA','Vector search and embeddings','Azure and AWS cloud','Python and FastAPI','DevSecOps and CI/CD','NLP and classical ML','Microsoft 365 and Graph APIs'].map(x=>`<span>${x}</span>`).join('');
+$('#method').innerHTML=method.map(([t,d])=>`<div class="mstep"><h3>${t}</h3><p>${d}</p></div>`).join('');
+jobs.forEach((j,i)=>{$(`[data-job="${i}"]`).outerHTML=`<div class="jg" data-job="${i}">${j.g.map(([h,bs])=>`<h4>${esc(h)}</h4><ul>${bs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`;$(`[data-tags="${i}"]`).innerHTML=j.t.map(x=>`<span>${esc(x)}</span>`).join('');});
+$('#proj').innerHTML=projects.map(p=>{const st=String(p.status||'');const cls=/live/i.test(st)?'live':/production/i.test(st)?'prod':'';
+ const links=(p.links||[]).map((l,i)=>{const u=safeUrl(l.url);return u?`<a class="${i===0?'pri':''}" href="${esc(u)}">${esc(l.label)}${u.startsWith('#')?'':' ↗'}</a>`:'';}).join('');
+ return `<article class="pj"><div class="logo-t" style="--lc:${logoColors[p.logo]||'#a99cff'}">${logoSvg(p.logo)}</div><div><div class="top"><h3>${esc(p.name)}</h3><span class="badge ${cls}"><i></i>${esc(st)}</span></div><div class="kk">${esc(p.kind||'')}</div><p>${esc(p.desc||'')}</p>${(p.stack||[]).length?`<div class="chips">${p.stack.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${links?`<div class="plinks">${links}</div>`:`<div class="pnote">${/team/i.test(p.kind||'')?'Private team repository. Details on request.':'Repository will be published when it goes live.'}</div>`}</div></article>`;}).join('');
+
+/* smooth in-page links (also close dialogs) */
+const scrollToId=(id,flash)=>{const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+ if(flash){const c=el.querySelector('.card')||el;c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');}
+ history.replaceState(null,'','#'+id);};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(!id||!document.getElementById(id))return;e.preventDefault();scrollToId(id);});
+
+/* skills */
+let cur='all';let world=null;
+const drawSkills=()=>{$('#tabs').innerHTML=cats.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${l}</button>`).join('');
+ $('#skillRows').innerHTML=groups.filter(g=>cur==='all'||g[1]===cur).map(([t,,xs])=>`<div class="srow"><h3>${t}</h3><p>${xs.map(esc).join(' · ')}</p></div>`).join('');
+ if(world)world.setCat(cur);};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;drawSkills();}});
+drawSkills();
+
+/* ================= résumé assistant (fully offline, first person) ================= */
+const MAIL='bshankar5155@gmail.com';
+const roles=[['New York Life','Senior AI/ML Engineer','Jan 2024 – Present','nyl'],['Techsters','Software Developer, AI and Automation','Nov 2021 – Dec 2023','techsters'],['HSBC','Software Developer, AI and Machine Learning','Aug 2020 – Oct 2021','hsbc']];
+const secLabel={top:'Summary',approach:'Profile',hsbc:'Experience · HSBC',techsters:'Experience · Techsters',nyl:'Experience · New York Life',projects:'Projects',skills:'Skills',ask:'Ask',contact:'Contact and education'};
+/* first-person passages for retrieval fallback */
+const verbFix=w=>({Runs:'run',Leads:'lead',Works:'work'}[w]||w.charAt(0).toLowerCase()+w.slice(1));
+const corpus=[];
+jobs.forEach((j,i)=>{const r=roles[i];j.g.forEach(([h,bs])=>bs.forEach(b=>{const sp=b.indexOf(' ');corpus.push({t:`${r[0]} · ${h}`,sec:r[3],x:b,fp:`At ${r[0]}, I ${verbFix(b.slice(0,sp))}${b.slice(sp)}`});}));});
+groups.forEach(g=>corpus.push({t:`Skills · ${g[0]}`,sec:'skills',x:`${g[0]}: ${g[2].join(', ')}`,fp:`My ${g[0].toLowerCase()} experience includes ${g[2].join(', ')}.`}));
+projects.forEach(p=>corpus.push({t:`Project · ${p.name}`,sec:'projects',x:`${p.name} ${p.kind||''} ${p.status||''} ${p.desc||''} ${(p.stack||[]).join(' ')}`,fp:`${p.name} (${p.status||'project'}): ${p.desc||''}${(p.stack||[]).length?' Built with '+p.stack.join(', ')+'.':''}`}));
+corpus.push({t:'Education',sec:'contact',x:'education master information technology governors state university bachelor engineering electrical electronics osmania university',fp:`I hold a Master of Information Technology from Governors State University in Illinois and a Bachelor of Engineering in Electrical and Electronics from Osmania University in Hyderabad.`});
+corpus.push({t:'Certifications',sec:'contact',x:'certification microsoft certified copilot microsoft 365 specialist ai ml foundations prompt engineering',fp:`I'm a Microsoft Certified Copilot for Microsoft 365 Specialist, and I hold certifications in AI/ML Foundations and Prompt Engineering.`});
+const STOP=new Set('a an the and or of to in on for with is are was were be been his he him her she they their it its this that these those what which who whom how does did do has have had at by from as about any can could would should will i you me my your yours tell give show list please much many some there also where when why whats which work worked working experience experienced know knowledge used use using familiar hands on ever done doing'.split(' '));
+const stem=w=>w.length>5&&w.endsWith('ing')?w.slice(0,-3):w.length>4&&w.endsWith('ed')?w.slice(0,-2):w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
+const toks=x=>String(x).toLowerCase().replace(/[’']/g,'').split(/[^a-z0-9+#.]+/).map(w=>w.replace(/^\.+|\.+$/g,'')).filter(w=>w&&!STOP.has(w)).map(stem);
+const docs=corpus.map(c=>{const tk=toks(c.t+' '+c.x);const tf={};tk.forEach(w=>tf[w]=(tf[w]||0)+1);return{...c,tf,len:tk.length};});
+const avgdl=docs.reduce((s,d)=>s+d.len,0)/docs.length;const df={};docs.forEach(d=>Object.keys(d.tf).forEach(w=>df[w]=(df[w]||0)+1));
+const idf=w=>Math.log(1+(docs.length-(df[w]||0)+.5)/((df[w]||0)+.5));
+const retrieve=(q,k=3)=>{const qt=toks(q);return docs.map(d=>{let s=0;for(const w of qt){const f=d.tf[w];if(f)s+=idf(w)*(f*2.2)/(f+1.2*(.25+.75*d.len/avgdl));}return{d,s};}).filter(r=>r.s>1.6).sort((a,b)=>b.s-a.s).slice(0,k);};
+const knownText=(corpus.map(c=>c.x+' '+c.t).join(' ')+' '+$$('main').map(m=>m.textContent).join(' ')).toLowerCase();
+
+/* curated answers, in my own words */
+const I=[
+ ['hello',['hi','hello','hey','good morning','good afternoon','good evening'],`Hi, I'm Bhavani. Ask me anything about my experience, skills, projects or education, and I'll answer from my résumé.`,[]],
+ ['about',['about yourself','about you','who are you','introduce','introduction','summary','background','overview','profile','tell me about him','tell me about bhavani','about bhavani'],`I'm an AI/ML Engineer with 6+ years of experience designing, building and running production AI for large regulated enterprises in insurance, compliance and banking. Today I build enterprise multi-agent systems with LangChain and LangGraph, connect them securely to company data through Microsoft Graph, and ship them with FastAPI on Azure and AWS. Every system I ship has evaluation, tests and CI/CD in place before it reaches production. Before LLMs, I built fraud, anti-money-laundering and NLP models at HSBC, which gives me a solid classical ML and MLOps foundation.`,['top','approach']],
+ ['years',['how many years','years of experience','how long','experience level','seniority','senior','total experience'],`I have 6+ years of experience: machine learning at HSBC (Aug 2020 – Oct 2021), LLM and automation work at Techsters (Nov 2021 – Dec 2023), and since January 2024 I've been a Senior AI/ML Engineer at New York Life in Chicago.`,['hsbc','techsters','nyl']],
+ ['nyl',['new york life','nyl','current role','currently','current job','right now','present role','current company','what do you do'],`At New York Life I'm a Senior AI/ML Engineer. I design multi-agent LangGraph systems in which a supervisor agent plans each request and routes the work to specialist agents. I built the retrieval layer on Azure AI Search and pgvector and connected our policy assistant to SharePoint, Outlook and Teams through Microsoft Graph, with every result trimmed to each user's permissions. I also run the quality side: RAGAS and LangSmith gates on every pull request, Honeycomb tracing, guardrails, a shared prompt registry for our internal LLM platform, and GitHub Actions deployment to Azure Container Apps with a Bedrock fallback. I lead code reviews for the AI team and work directly with business stakeholders.`,['nyl']],
+ ['techsters',['techsters'],`At Techsters (2021–2023) I built the company's first LLM-backed retrieval system over 40,000+ compliance and financial documents. It replaced a keyword search tool support teams had struggled with for years. I owned the chunking strategy, which cut irrelevant results by 38%, and migrated the vector store from FAISS to Pinecone with zero downtime. I also built LangGraph agents with human escalation, served the pipelines to three internal portals through FastAPI, built evaluation with a 200-question golden set, and mentored two junior developers.`,['techsters']],
+ ['hsbc',['hsbc','bank','banking'],`At HSBC (2020–2021) I built the machine learning behind anti-money-laundering and fraud detection: classification and anomaly models with scikit-learn, XGBoost and Isolation Forest, with SMOTE and threshold tuning to reduce false negatives. I also built NLP pipelines with spaCy and BERT for regulatory documents, the ETL and data-quality checks that fed the models, FastAPI inference on Kubernetes, MLflow tracking and Power BI dashboards. I wrote the evaluation report template the risk governance committee made mandatory.`,['hsbc']],
+ ['agents',['agent','agentic','langgraph','multi-agent','multi agent','supervisor','orchestration','orchestrat','autonomous','tool calling','function calling','mcp','planner'],`Building agents is the core of my current work. At New York Life I design multi-agent LangGraph systems: a supervisor agent breaks each request into subtasks such as document lookup, downstream API calls and answer synthesis, and routes them to specialist agents. They have retry logic, checkpoint-based recovery so a failed step doesn't restart the run, PostgreSQL-backed memory across sessions, human-in-the-loop steps and a model adapter that can fail over from Azure OpenAI to AWS Bedrock. Earlier, at Techsters, I built tool-calling agents that escalated to a human when confidence was low. I'm comfortable with supervisor–worker and planner–executor patterns, function calling and MCP.`,['nyl','techsters']],
+ ['rag',['rag','retrieval','vector search','vector store','embedding','chunk','semantic search','hybrid search','knowledge base','rerank','re-rank','search'],`I've built retrieval systems end to end. At New York Life I built a RAG platform on Azure AI Search and pgvector with chunking tuned for long policy documents, Azure OpenAI embeddings, hybrid BM25 plus semantic re-ranking and permission-aware metadata filters. At Techsters I built the company's first RAG pipeline over 40,000+ documents, ran chunking experiments across 12 document types that cut irrelevant results by 38%, set up incremental nightly re-indexing, and moved from FAISS to Pinecone with zero downtime.`,['nyl','techsters']],
+ ['eval',['evaluat','eval','ragas','langsmith','hallucination','faithfulness','groundedness','quality','golden set','benchmark','testing','pytest'],`I treat evaluation as a release gate. At New York Life every pull request runs RAGAS and LangSmith evaluation, and faithfulness, groundedness, context precision and recall all have to pass a threshold before it can merge. MLflow regression question sets catch known hard cases. At Techsters I built a 200-question golden set with compliance and legal experts and scored relevance, groundedness and completeness before each release. At HSBC I wrote the model evaluation template the risk committee made mandatory.`,['nyl','techsters','hsbc']],
+ ['llm',['llm','gpt','openai','claude','anthropic','bedrock','gemini','foundation model','large language model','generative ai','genai','model provider'],`I work with Azure OpenAI (GPT-4 and GPT-4o), Anthropic Claude, AWS Bedrock, Google Gemini on Vertex AI, the OpenAI API and HuggingFace Transformers. In production I wrote a provider-agnostic adapter so our agents can switch between Azure OpenAI and Bedrock Claude without code changes, which kept us running during Azure incidents.`,['skills','nyl']],
+ ['prompt',['prompt'],`I'm certified in prompt engineering, and in production I manage prompts like code. I built a shared prompt registry with version history, rollback and A/B testing hooks, so engineers can change prompts in production without a deploy, and every prompt change goes through our evaluation gates.`,['nyl','contact']],
+ ['azure',['azure','microsoft cloud','container apps','entra','api management'],`Azure is my main production cloud. I've used Azure OpenAI, Azure AI Search, Azure API Management, Azure Container Apps, Azure Functions, Blob Storage, Azure DevOps and Microsoft Entra ID. My current services run as async FastAPI containers on Azure Container Apps behind API Management, with autoscaling and GitHub Actions deployment.`,['nyl','skills']],
+ ['aws',['aws','amazon','lambda','s3','ecs','dynamodb','cloudformation','cloudwatch','api gateway'],`I've used AWS in production: Bedrock as our fallback LLM provider at New York Life, S3-triggered ingestion pipelines at Techsters, and services on Lambda, ECS, API Gateway, DynamoDB, CloudFormation, CloudWatch and CloudFront.`,['nyl','techsters','skills']],
+ ['gcp',['gcp','google cloud','vertex'],`On Google Cloud I've used Gemini through Vertex AI as an LLM provider. My production deployments have been on Azure and AWS.`,['skills']],
+ ['cloud',['cloud','multi-cloud','multicloud'],`I've deployed production AI on both Azure and AWS. Azure is my main platform (OpenAI, AI Search, Container Apps, API Management, Entra ID), with AWS Bedrock as a fallback model provider, plus S3, Lambda, ECS and DynamoDB. My agents fail over between the two clouds without code changes.`,['nyl','skills']],
+ ['devops',['ci/cd','cicd','ci cd','github actions','devops','devsecops','deploy','deployment','jenkins','codeql','dependabot','release'],`I automate delivery end to end. At New York Life a push triggers tests, RAG evaluation, a Docker build and promotion to Azure Container Apps through GitHub Actions, with CodeQL, secret scanning and Dependabot catching security issues before merge. I've also worked with Jenkins, Docker and Kubernetes.`,['nyl','skills']],
+ ['containers',['docker','kubernetes','k8s','container'],`I've containerized every service I've shipped. At HSBC I ran model inference as FastAPI services in Docker on Kubernetes, and at New York Life our services run in Docker on Azure Container Apps with autoscaling.`,['hsbc','nyl']],
+ ['security',['security','secure','permission','oauth','authentication','authorization','pii','sensitive','guardrail','privacy','access control','rbac','leak'],`Security is built into my designs. Our enterprise assistant reads SharePoint, Outlook and Teams through Microsoft Graph with Entra ID OAuth2 on every request, and retrieval is trimmed to each user's permissions before anything reaches the model, so nothing leaks between users. I add guardrails on sensitive topics, output schema validation, CodeQL, secret scanning and Dependabot in CI, and I review auth flows and sensitive-data logging in code reviews.`,['nyl']],
+ ['compliance',['compliance','regulat','governance','audit','model risk'],`I've spent my whole career in regulated environments. At HSBC I produced model cards, data lineage and audit packages reviewed by legal and regulatory teams, and I joined design reviews with auditors and global risk teams. At Techsters I built retrieval for compliance and legal teams, and at New York Life everything we ship is permission-aware, traced and evaluated.`,['hsbc','techsters','nyl']],
+ ['observability',['observability','monitoring','tracing','honeycomb','splunk','logging','debug'],`I make AI systems traceable. At New York Life I added distributed tracing through Honeycomb, so on-call engineers can trace a bad answer back to the exact retrieval and model call. I've also worked with Splunk and CloudWatch, and at Techsters I wrote runbooks for reading LangSmith traces and rolling back bad prompts.`,['nyl','techsters']],
+ ['backend',['fastapi','api','backend','flask','pydantic','asyncio','rest','graphql','microservice','endpoint'],`I build backends in Python, mostly FastAPI. At New York Life I built async FastAPI services (AsyncIO, Pydantic v2) behind Azure API Management that stream responses from LangGraph agents. At Techsters I served RAG pipelines to three internal portals through versioned FastAPI endpoints with OpenAPI specs and JWT auth. I've also used Flask, GraphQL, OAuth2 and the Microsoft Graph API.`,['nyl','techsters']],
+ ['langs',['python','typescript','javascript','sql','bash','shell','programming','language','coding','code'],`Python is my main language, with 6+ years of production use. I also work in TypeScript, JavaScript, SQL and Bash.`,['skills']],
+ ['ml',['machine learning','ml model','classical','classification','fraud','anomaly','xgboost','scikit','sklearn','random forest','money laundering','aml','segmentation','k-means','kmeans','clustering','smote','imbalance','predictive'],`My foundation is classical machine learning. At HSBC I built fraud and anti-money-laundering models with scikit-learn, XGBoost and Isolation Forest, used SMOTE and threshold tuning to reduce false negatives, and built a K-Means customer segmentation model used by marketing and risk. I evaluated models with cross-validation, precision, recall, F1 and ROC-AUC.`,['hsbc']],
+ ['nlp',['nlp','natural language','bert','spacy','ner','named entity','entity extraction','text classification','huggingface','transformer'],`I've built NLP since before LLMs. At HSBC I built spaCy and HuggingFace BERT pipelines for document classification and named-entity recognition on regulatory documents, extracting parties, dates, amounts and jurisdictions that analysts used to pull out by hand. Since then I've built LLM retrieval and agent systems on top of that foundation.`,['hsbc']],
+ ['data',['etl','data pipeline','data engineering','pyspark','spark','pandas','numpy','feature engineering','data quality','drift','ingestion'],`I've done hands-on data engineering. At HSBC I built ETL pipelines from Oracle and SQL Server with feature engineering, schema and null validation, plus automated data-quality checks with drift alerts. At Techsters I built S3-triggered ingestion and nightly incremental re-indexing with hash-based change detection. My toolkit includes pandas, NumPy and PySpark.`,['hsbc','techsters']],
+ ['mlops',['mlops','mlflow','experiment tracking','model registry','model card','model deployment','serving'],`I've run MLOps in production. At HSBC I set up MLflow experiment tracking so the team could compare runs side by side, served models as FastAPI services on Kubernetes with prediction logging for audit, and documented model cards and lineage. At New York Life I use MLflow regression sets as part of our release gates.`,['hsbc','nyl']],
+ ['db',['database','postgres','postgresql','dynamodb','sql server','oracle','pgvector','pinecone','faiss','chroma','chromadb','vector database','vector db'],`I've worked with PostgreSQL (including pgvector), DynamoDB, SQL Server and Oracle, and with vector stores including Azure AI Search, Pinecone, ChromaDB and FAISS. I've also used PostgreSQL as the checkpoint store for agent memory.`,['skills','nyl']],
+ ['bi',['power bi','powerbi','tableau','dashboard','report','visuali'],`I've built Power BI dashboards for risk and operations teams at HSBC, covering prediction distributions, anomaly trends, false-positive rates and daily flagged volumes. They replaced a weekly Excel report that took half a day to produce. I've also worked with Tableau.`,['hsbc']],
+ ['automation',['uipath','power automate','copilot studio','rpa','automation','automate'],`Beyond custom agents, I've worked with UiPath AI Center, Power Automate and Microsoft Copilot Studio, and I'm a Microsoft Certified Copilot for Microsoft 365 Specialist.`,['skills','contact']],
+ ['m365',['sharepoint','outlook','teams','microsoft graph','m365','microsoft 365','office 365','copilot'],`I've connected AI systems to Microsoft 365 in production. Our policy assistant reads SharePoint, Outlook and Teams through Microsoft Graph, authorized with Entra ID OAuth2 and trimmed to each user's permissions. I'm also a Microsoft Certified Copilot for Microsoft 365 Specialist.`,['nyl','contact']],
+ ['lead',['lead','leadership','mentor','team','code review','manage','stakeholder','collaborat','communicat','soft skill','teamwork'],`I lead peer code reviews for the AI team at New York Life, covering input validation, auth flows, sensitive-data logging and agent graph correctness. I work directly with product and business stakeholders, turning their requirements into agent tools and reviewing working prototypes with them. At Techsters I mentored two junior developers, one of whom took over our compliance chatbot, and I wrote runbooks so on-call engineers could handle issues without us.`,['nyl','techsters']],
+ ['projects',['project','portfolio','side project','github','personal project','built on your own','own project'],null,['projects']],
+ ['edu',['education','degree','study','studied','university','college','master','bachelor','school','graduat'],`I hold a Master of Information Technology from Governors State University in University Park, Illinois, and a Bachelor of Engineering in Electrical and Electronics from Osmania University in Hyderabad.`,['contact']],
+ ['cert',['certif','credential','certified'],`I'm a Microsoft Certified Copilot for Microsoft 365 Specialist, and I hold certifications in AI/ML Foundations (Machine Learning and Applied AI) and Prompt Engineering (LLM Prompt Design and Optimization).`,['contact']],
+ ['contact',['contact','email','reach','hire','available','availability','open to','opportunit','interview','connect','linkedin','phone','call me','resume','cv'],`I'm open to senior AI engineering, agentic systems and LLM platform roles. The best way to reach me is email at ${MAIL}. You can also connect with me on LinkedIn at linkedin.com/in/shankar-rangam-212863443.`,['contact']],
+ ['location',['location','where are you','where do you live','based','relocat','remote','hybrid','onsite','on-site','chicago','visa','sponsor','authorization','authorisation'],`I'm based in Chicago, Illinois. For questions about relocation, remote or hybrid work, or anything role-specific, please email me at ${MAIL}.`,['contact']],
+ ['salary',['salary','compensation','pay','rate','ctc','expected','package'],`I'm happy to discuss compensation directly. Please email me at ${MAIL} with details about the role.`,['contact']],
+ ['strength',['strength','why should','why hire','what makes','stand out','best at','good at','unique','differen'],`What I bring is the full path from idea to production in regulated enterprises. I can design a multi-agent system, build the secure retrieval behind it, and wire it to real company data. Then I prove its quality with evaluation gates and ship it through secure CI/CD on Azure or AWS. I also bring a classical ML background from banking and experience leading code reviews and working with business stakeholders.`,['top','nyl']],
+ ['domain',['insurance','financ','industry','domain','sector'],`My domain experience is in regulated industries: insurance at New York Life, compliance and financial documents at Techsters, and global banking at HSBC. I also build insurance-focused AI projects of my own, such as InsurePilot AI.`,['nyl','techsters','hsbc']]];
+const intents=I.map(([id,k,a,secs])=>({id,k,a,secs}));
+/* things outside my experience */
+const UNK={databricks:['Databricks','data'],snowflake:['Snowflake','data'],airflow:['Apache Airflow','data'],dbt:['dbt','data'],kafka:['Kafka','data'],hadoop:['Hadoop','data'],redshift:['Redshift','data'],synapse:['Azure Synapse','data'],bigquery:['BigQuery','gcp'],
+ pytorch:['PyTorch','ml'],tensorflow:['TensorFlow','ml'],keras:['Keras','ml'],opencv:['OpenCV','ml'],'computer vision':['computer vision','ml'],yolo:['YOLO','ml'],
+ 'fine-tun':['fine-tuning models','llm'],'fine tun':['fine-tuning models','llm'],finetun:['fine-tuning models','llm'],lora:['LoRA fine-tuning','llm'],rlhf:['RLHF','llm'],
+ sagemaker:['SageMaker','aws'],terraform:['Terraform','devops'],ansible:['Ansible','devops'],helm:['Helm','containers'],
+ llamaindex:['LlamaIndex','agents'],'llama index':['LlamaIndex','agents'],crewai:['CrewAI','agents'],autogen:['AutoGen','agents'],'semantic kernel':['Semantic Kernel','agents'],haystack:['Haystack','rag'],
+ weaviate:['Weaviate','rag'],milvus:['Milvus','rag'],qdrant:['Qdrant','rag'],elasticsearch:['Elasticsearch','rag'],opensearch:['OpenSearch','rag'],mongodb:['MongoDB','db'],cassandra:['Cassandra','db'],neo4j:['Neo4j','db'],
+ java:['Java','langs'],'c++':['C++','langs'],'c#':['C#','langs'],golang:['Go','langs'],rust:['Rust','langs'],scala:['Scala','langs'],ruby:['Ruby','langs'],php:['PHP','langs'],kotlin:['Kotlin','langs'],
+ angular:['Angular','langs'],vue:['Vue','langs'],django:['Django','backend'],spring:['Spring','backend'],
+ salesforce:['Salesforce','automation'],servicenow:['ServiceNow','automation'],looker:['Looker','bi'],healthcare:['healthcare','domain']};
+const NEAR={data:`The closest work I've done is data engineering: ETL pipelines from Oracle and SQL Server, feature engineering, automated data-quality checks and drift alerts at HSBC, plus pandas, NumPy and PySpark.`,
+ ml:`My machine learning work has used scikit-learn, XGBoost and HuggingFace Transformers (BERT) for fraud detection, anomaly detection, segmentation and NLP.`,
+ llm:`My LLM work has focused on retrieval, multi-agent orchestration, prompt design and evaluation with Azure OpenAI, Anthropic Claude and AWS Bedrock, not on training or fine-tuning models.`,
+ aws:`On AWS I've worked with Bedrock, Lambda, ECS, API Gateway, DynamoDB, S3 and CloudFormation.`,
+ devops:`For infrastructure and delivery I've used GitHub Actions, Docker, Kubernetes, Jenkins and AWS CloudFormation.`,
+ containers:`I've deployed services with Docker on Kubernetes and on Azure Container Apps.`,
+ agents:`My agent work is built on LangChain and LangGraph, including supervisor–worker and planner–executor patterns, tool calling, memory and MCP.`,
+ rag:`For retrieval I've used Azure AI Search, pgvector, Pinecone, ChromaDB and FAISS, with hybrid search and re-ranking.`,
+ db:`The databases I've worked with are PostgreSQL (with pgvector), DynamoDB, SQL Server and Oracle, plus vector stores like Pinecone, ChromaDB and FAISS.`,
+ langs:`My main language is Python (6+ years), along with TypeScript, JavaScript, SQL and Bash.`,
+ backend:`My backend work is in Python with FastAPI and Flask, building async REST services and microservices.`,
+ automation:`My automation experience is with UiPath AI Center, Power Automate and Microsoft Copilot Studio.`,
+ bi:`For reporting I've used Power BI and Tableau.`,
+ gcp:`On Google Cloud I've only used Gemini through Vertex AI as an LLM provider. My production data work has been on Azure, AWS and on-premises databases.`,
+ domain:`My domain experience is in insurance, compliance and banking, all regulated environments.`};
+const unkAnswer=(name,area)=>`I haven't worked with ${name} professionally, so it isn't part of my experience so far. ${area&&NEAR[area]?NEAR[area]+' ':''}If ${name} matters for your role, I'd be glad to talk about it. You can reach me at ${MAIL}.`;
+const findUnknown=q=>{const lq=' '+q.toLowerCase()+' ';
+ for(const k in UNK){const re=new RegExp('(^|[^a-z0-9])'+k.replace(/[+#.]/g,'\\$&')+(k.length<5?'([^a-z0-9]|$)':''));if(re.test(lq)&&!(k.length>3&&knownText.includes(k)))return UNK[k];}
+ const m=q.match(/(?:experience|worked|work|familiar|knowledge|skilled|proficient|expertise|used|use)\s+(?:in|with|on|of)\s+([a-z0-9+#. -]{2,40})/i)||q.match(/(?:do you know|have you used|have you worked with)\s+([a-z0-9+#. -]{2,40})/i);
+ if(m){const phrase=m[1].replace(/\b(and|or|for|at|in|the|a|an|any|before|yet|professionally)\b.*$/i,'').trim().replace(/[?.!]+$/,'');const words=phrase.toLowerCase().split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
+  if(words.length&&words.every(w=>!knownText.includes(w)&&!knownText.includes(stem(w))))return[phrase,null];}
+ return null;};
+const scoreIntent=(it,q)=>{const lq=q.toLowerCase(),qt=new Set(toks(q));let s=0;for(const k of it.k){if(k.includes(' ')||k.length>6||/[^a-z]/.test(k)){const re=new RegExp('(^|[^a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')+(k.includes(' ')?'(?![a-z])':''));if(re.test(lq))s+=k.includes(' ')?2.2:1.6;}else if(qt.has(stem(k))||[...qt].some(t=>t.startsWith(k)&&k.length>=4))s+=1.2;}return s;};
+const projAnswer=()=>{const live=projects.filter(p=>/live/i.test(p.status||''));
+ return `Here are the projects on my site. ${projects.map(p=>`${p.name} (${p.status||'project'}): ${p.desc||''}`).join(' ')}${live.length?` You can try ${live.map(p=>p.name).join(' and ')} live from the Projects section.`:''}`;};
+const answerFor=q=>{const lq=q.toLowerCase().trim();const qt=toks(q);
+ const unk=findUnknown(q);
+ const pj=projects.find(p=>lq.includes(String(p.name||'').toLowerCase())||(p.id&&lq.includes(p.id.replace(/-/g,' '))));
+ const ranked=intents.map(it=>({it,s:scoreIntent(it,q)})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s);
+ if(ranked.length&&ranked[0].it.id==='hello'&&qt.length>2)ranked.shift();
+ if(unk){let a=unkAnswer(unk[0],unk[1]);const other=ranked.find(r=>r.s>=1.2&&!['hello','contact','about'].includes(r.it.id));if(other&&other.it.a)a=other.it.a+'\n\n'+a;return{a,secs:other?other.it.secs:['skills','contact'],mode:'not in my experience'};}
+ if(pj){const links=(pj.links||[]).filter(l=>/^https:/.test(l.url||''));return{a:`${pj.name} is ${/team/i.test(pj.kind||'')?'a team project I work on':'one of my projects'} (${pj.status||'in progress'}). ${pj.desc||''}${(pj.stack||[]).length?' I built it with '+pj.stack.join(', ')+'.':''}${links.length?' Links: '+links.map(l=>l.label+' at '+l.url).join(' and ')+'.':''}`,secs:['projects'],mode:'curated answer'};}
+ if(ranked.length&&ranked[0].s>=1.2){const top=ranked[0].it;let a=top.id==='projects'?projAnswer():top.a;let secs=[...top.secs];
+  const second=ranked[1];if(second&&second.s>=2.2&&second.it.a&&!['hello','about','contact'].includes(second.it.id)&&second.it.id!==top.id){a+='\n\n'+second.it.a;secs=[...new Set([...secs,...second.it.secs])];}
+  return{a,secs,mode:'curated answer'};}
+ const hits=retrieve(q,2);
+ if(hits.length)return{a:`Here's the most relevant part of my experience. ${hits.map(h=>h.d.fp).join(' ')} For more detail, email me at ${MAIL}.`,secs:[...new Set(hits.map(h=>h.d.sec))],mode:'retrieved from résumé'};
+ return{a:`That isn't something my résumé covers. I can answer questions about my experience, skills, projects, education or availability. For anything else, please email me at ${MAIL}.`,secs:['contact'],mode:'no match'};};
+
+const msgs=$('#msgs'),askBtn=$('#askBtn'),qIn=$('#q');let busy=false;
+const addMsg=(cls,html)=>{const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;};
+const fmt=t=>esc(t).replace(/\n{2,}/g,'<br><br>');
+msgs.addEventListener('click',e=>{const b=e.target.closest('.srcs button[data-sec]');if(b){scrollToId(b.dataset.sec,true);return;}const c=e.target.closest('.srcs button.cm');if(c)copyMail(c);});
+const ask=q=>{q=q.trim().slice(0,400);if(!q||busy)return;busy=true;askBtn.disabled=true;addMsg('u',esc(q));if(world)world.query();
+ const t0=performance.now();const r=answerFor(q);const ms=(performance.now()-t0).toFixed(1);
+ const box=addMsg('a','<div class="ans typing"></div>');const ans=box.querySelector('.ans');
+ const done=()=>{ans.classList.remove('typing');ans.innerHTML=fmt(r.a);
+  const chips=r.secs.filter(s=>secLabel[s]).map(s=>`<button type="button" data-sec="${s}">${esc(secLabel[s])}</button>`).join('');
+  box.insertAdjacentHTML('beforeend',`<div class="srcs">${chips}${r.a.includes(MAIL)?'<button type="button" class="cm">Copy my email</button>':''}</div><span class="trace">${esc(r.mode)} · ${ms} ms · answered in your browser</span>`);
+  msgs.scrollTop=msgs.scrollHeight;busy=false;askBtn.disabled=false;};
+ if(reduce){done();return;}
+ const words=r.a.split(/(\s+)/);let k=0;const step=Math.max(1,Math.ceil(words.length/70));
+ const tick=()=>{k+=step;ans.innerHTML=fmt(words.slice(0,k).join(''));msgs.scrollTop=msgs.scrollHeight;if(k<words.length)setTimeout(tick,16);else done();};setTimeout(tick,220);};
+addMsg('a',`Hi, I'm Bhavani. Ask me anything about my experience, skills, projects or education, and I'll answer from my résumé.<span class="trace">${intents.length} answers · ${docs.length} résumé passages · ready</span>`);
+const sugg=['What fraud models did you build at HSBC?','Tell me about your agent work','Do you have Databricks experience?','Have you led or mentored people?','Which clouds have you deployed on?','How can I contact you?'];
+$('#sugg').innerHTML=sugg.map(s=>`<button type="button">${esc(s)}</button>`).join('');
+$('#sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent);});
+$('#askf').addEventListener('submit',e=>{e.preventDefault();const v=qIn.value;qIn.value='';ask(v);});
+const fab=$('#fab');fab.addEventListener('click',()=>{scrollToId('ask');setTimeout(()=>qIn.focus({preventScroll:true}),reduce?0:900);});
+if('IntersectionObserver' in window)new IntersectionObserver(es=>fab.classList.toggle('hide',es[0].isIntersecting),{threshold:.25}).observe($('#ask'));
+
+/* copy helpers */
+const copyMail=async b=>{const orig=b.dataset.orig||(b.dataset.orig=b.textContent);let ok=false;try{await navigator.clipboard.writeText('bshankar5155@gmail.com');ok=true;}catch(err){try{const r=document.createRange();r.selectNodeContents($('#mail'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);ok=!!(document.execCommand&&document.execCommand('copy'));}catch(e2){}}
+ b.textContent=ok?'Copied':'bshankar5155@gmail.com';setTimeout(()=>b.textContent=orig,2200);};
+$('#copy').addEventListener('click',e=>copyMail(e.currentTarget));
+$('#pdMail').addEventListener('click',e=>copyMail(e.currentTarget));
+
+/* profile dialog */
+const pd=$('#pd');
+if(PHOTO){$('#avSmall').innerHTML='<img alt="" src="'+(AVATAR||PHOTO)+'">';$('#pdPh').insertAdjacentHTML('afterbegin','<img alt="Profile photo of Bhavani Shankar Rangam" src="'+PHOTO+'">');$('#pdPh .mono-big').remove();}
+const openDlg=(d,focusEl)=>{if(typeof d.showModal==='function'){if(!d.open)d.showModal();}else d.setAttribute('open','');if(focusEl)focusEl.focus();};
+const closeDlg=(d,back)=>{if(typeof d.close==='function')d.close();else d.removeAttribute('open');if(back)back.focus();};
+$('#me').addEventListener('click',()=>openDlg(pd,$('#pdX')));
+$('#pdX').addEventListener('click',()=>closeDlg(pd,$('#me')));
+pd.addEventListener('click',e=>{if(e.target===pd)closeDlg(pd,$('#me'));});
+pd.addEventListener('cancel',e=>{e.preventDefault();closeDlg(pd,$('#me'));});
+
+/* ================= search palette ================= */
+const idx=[];
+jobs.forEach((j,i)=>j.b.forEach(b=>idx.push({t:b.length>78?b.slice(0,76).replace(/\s+\S*$/,'')+'…':b,s:jobMeta[i][0],id:jobMeta[i][1],x:(b+' '+j.t.join(' ')+' '+jobMeta[i][0]).toLowerCase()})));
+projects.forEach(p=>idx.push({t:p.name,s:'Project · '+(p.kind||''),id:'projects',x:[p.name,p.kind,p.desc,(p.stack||[]).join(' '),p.status].join(' ').toLowerCase()}));
+groups.forEach(g=>idx.push({t:g[0],s:'Skill region · '+g[2].slice(0,4).join(', '),id:'skills',cat:g[1],x:(g[0]+' '+g[2].join(' ')).toLowerCase()}));
+method.forEach(m=>idx.push({t:m[0]+' gate',s:'Approach',id:'approach',x:(m[0]+' '+m[1]).toLowerCase()}));
+idx.push({t:'Education and certifications',s:'Contact',id:'contact',x:'education master degree governors state osmania certification microsoft copilot prompt engineering'});
+idx.push({t:'Email, LinkedIn and GitHub',s:'Contact',id:'contact',x:'contact email hire linkedin github reach chicago'});
+const sp=$('#sp'),sIn=$('#sIn'),sRes=$('#sRes');let sItems=[],sSel=0;
+const search=q=>{const terms=q.toLowerCase().split(/[^a-z0-9+#.]+/).filter(t=>t.length>1);
+ if(!terms.length)return['rag','langgraph agents','evaluation','azure','fraud detection','pinecone'].map(w=>({t:'Try “'+w+'”',s:'Suggested query',q:w}));
+ const out=idx.map(e=>{let s=0;for(const t of terms){if(new RegExp('(^|[^a-z])'+t.replace(/[.+#]/g,'\\$&')).test(e.x))s+=1;else if(e.x.includes(t))s+=.55;if(e.t.toLowerCase().includes(t))s+=.4;}return{...e,sc:s};}).filter(e=>e.sc>0).sort((a,b)=>b.sc-a.sc);
+ const max=terms.length*1.4;return out.slice(0,7).map(e=>({...e,sim:Math.min(.99,.42+.57*e.sc/max)}));};
+const drawRes=()=>{sItems=search(sIn.value);sSel=Math.min(sSel,Math.max(0,sItems.length-1));
+ sRes.innerHTML=sItems.length?sItems.map((e,i)=>`<li><button type="button" role="option" data-i="${i}" aria-selected="${i===sSel}"><span class="sc">${e.sim?e.sim.toFixed(2):'·'}</span><span><b>${esc(e.t)}</b><small>${esc(e.s)}</small></span></button></li>`).join(''):`<li><button type="button" disabled><span class="sc">0.00</span><span><b>No close match</b><small>Try rag, agents, azure, evaluation or fraud</small></span></button></li>`;
+ $('#sFoot').textContent=sItems.length&&sItems[0].sim?`Top ${sItems.length} by similarity · ↑ ↓ to move · Enter to fly there`:'Type to search my experience · Esc to close';};
+const pick=i=>{const e=sItems[i];if(!e)return;if(e.q){sIn.value=e.q;sSel=0;drawRes();sIn.focus();return;}
+ closeDlg(sp);if(e.cat){cur=e.cat;drawSkills();}setTimeout(()=>scrollToId(e.id,true),60);};
+const openSearch=()=>{openDlg(sp,sIn);sIn.select();sSel=0;drawRes();};
+$('#sOpen').addEventListener('click',openSearch);
+$('#sClose').addEventListener('click',()=>closeDlg(sp,$('#sOpen')));
+sp.addEventListener('click',e=>{if(e.target===sp)closeDlg(sp,$('#sOpen'));});
+sp.addEventListener('cancel',e=>{e.preventDefault();closeDlg(sp,$('#sOpen'));});
+sIn.addEventListener('input',()=>{sSel=0;drawRes();});
+sIn.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();sSel=Math.min(sSel+1,sItems.length-1);drawRes();}
+ else if(e.key==='ArrowUp'){e.preventDefault();sSel=Math.max(sSel-1,0);drawRes();}
+ else if(e.key==='Enter'){e.preventDefault();pick(sSel);}});
+sRes.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pick(+b.dataset.i);});
+const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
+$('#kbdHint').textContent=isMac?'⌘ K':'Ctrl K';
+$('.scrollcue').lastChild.textContent=` Scroll to travel from 2020 to today, or press ${isMac?'⌘ K':'Ctrl K'} to search`;
+document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+ if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();sp.open?closeDlg(sp,$('#sOpen')):openSearch();}
+ else if(e.key==='/'&&!typing&&!sp.open&&!pd.open){e.preventDefault();openSearch();}});
+
+/* ================= hero chapters ================= */
+let chap=0,paused=reduce,cycleStart=performance.now(),pausedAt=0;
+const CYCLE=8000,pauseBtn=$('#pause'),barI=$('#barI'),cap=$('#cap');
+$('#chaps').innerHTML=chapters.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${c.b}</button>`).join('');
+const setCaption=i=>{const c=chapters[i];$('#capT').textContent=c.t;$('#capD').textContent=c.d;$('#capS').textContent=c.s;
+ cap.classList.remove('swap');void cap.offsetWidth;cap.classList.add('swap');
+ $$('#chaps button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));};
+const goChap=i=>{chap=(i+chapters.length)%chapters.length;setCaption(chap);if(world)world.morph(chap);cycleStart=performance.now();};
+$('#chaps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goChap(+b.dataset.i);});
+const syncPause=()=>{pauseBtn.setAttribute('aria-pressed',String(paused));pauseBtn.textContent=paused?'Resume motion':'Pause motion';};
+pauseBtn.addEventListener('click',()=>{paused=!paused;if(paused)pausedAt=performance.now()-cycleStart;else cycleStart=performance.now()-pausedAt;syncPause();});
+syncPause();setCaption(0);
+
+/* ================= scroll → station parameter ================= */
+const secs=stations.map(s=>document.getElementById(s[0]));
+let holds=[];
+const measure=()=>{const vh=innerHeight;holds=secs.map(el=>{const r=el.getBoundingClientRect(),top=r.top+scrollY;const hs=Math.max(0,top-.25*vh);return[hs,Math.max(hs,top+r.height-.75*vh)];});holds[0][0]=0;};
+const uFromScroll=()=>{const y=scrollY,n=holds.length;if(!n)return 0;if(y<=holds[0][1])return 0;
+ for(let i=0;i<n;i++){const[hs,he]=holds[i];if(y>=hs&&y<=he)return i;if(i<n-1&&y>he&&y<holds[i+1][0]){const f=(y-he)/(holds[i+1][0]-he);return i+f*f*(3-2*f);}}
+ return n-1;};
+new ResizeObserver(()=>measure()).observe(document.body);addEventListener('resize',measure);measure();
+
+/* rail */
+const rail=$('#rail');
+rail.insertAdjacentHTML('beforeend',stations.map((s,i)=>`<button type="button" data-i="${i}" aria-label="Go to ${s[1]}"><span>${s[2]} · ${s[1]}</span></button>`).join(''));
+rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)scrollToId(stations[+b.dataset.i][0]);});
+const railBtns=$$('#rail button'),railFill=$('#railFill');
+const navMap={1:'approach',2:'hsbc',3:'hsbc',4:'hsbc',5:'projects',6:'skills',7:'ask',8:'contact'};
+const navLinks=$$('.links a');
+let lastSt=-1;
+const onStation=i=>{if(i===lastSt)return;lastSt=i;railBtns.forEach((b,j)=>b.classList.toggle('on',j===i));
+ $('#hudN').textContent=`${String(i+1).padStart(2,'0')} / ${String(stations.length).padStart(2,'0')} · ${stations[i][1]} · ${stations[i][2]}`;typeLog(stations[i][3]);
+ navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+navMap[i]));};
+let logTimer=0;
+const typeLog=t=>{clearInterval(logTimer);const el=$('#hudL');if(reduce){el.textContent=t;return;}let k=0;logTimer=setInterval(()=>{k+=2;el.textContent=t.slice(0,k)+(k<t.length?'▍':'');if(k>=t.length)clearInterval(logTimer);},28);};
+
+/* ================= 3D world ================= */
+world=(function(){
+ try{if(!window.THREE)throw 0;}catch(e){return null;}
+ const T=THREE;let renderer;
+ try{renderer=new T.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:false,powerPreference:'high-performance'});}catch(e){return null;}
+ renderer.setClearColor(0x070d0f,1);
+ const scene=new T.Scene();scene.fog=new T.FogExp2(0x070d0f,.022);
+ const camera=new T.PerspectiveCamera(50,innerWidth/innerHeight,.1,400);
+ let seed=11;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+ const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v);};
+ const sph=r=>{const u=rnd()*2-1,a=rnd()*6.2832,s=Math.sqrt(1-u*u);return[r*s*Math.cos(a),r*s*Math.sin(a),r*u];};
+ const C={teal:0x5fb7bd,teal2:0x7fd0d5,sand:0xd9b25f,coral:0xe0866f,ice:0x8ec5ff,vio:0xa99cff,white:0xe9f4f4};
+ const S=[[0,0,0],[7,2.5,-42],[-5,-1.5,-84],[6,1.5,-126],[-4,-1,-168],[7,1,-210],[-3,2,-252],[6,-1,-294],[0,.5,-336]].map(a=>new T.Vector3(...a));
+ const stG=S.map(p=>{const g=new T.Group();g.position.copy(p);scene.add(g);return g;});
+ const mats=[];
+ const ptVS=`attribute float aSeed;uniform float uTime;uniform float uSize;uniform float uPix;varying float vA;
+ void main(){vec3 p=position+0.03*vec3(sin(uTime*.7+aSeed*6.28),cos(uTime*.6+aSeed*9.1),sin(uTime*.5+aSeed*4.3));vec4 mv=modelViewMatrix*vec4(p,1.0);
+ gl_Position=projectionMatrix*mv;gl_PointSize=uSize*uPix*(.55+aSeed*.9)/-mv.z;vA=(.72+.28*sin(uTime*2.2+aSeed*40.0))*smoothstep(95.0,14.0,-mv.z);}`;
+ const ptFS=`uniform vec3 uColor;uniform float uOpacity;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=smoothstep(.5,0.0,d);gl_FragColor=vec4(uColor,a*a*vA*uOpacity);}`;
+ const mkMat=(color,size,op=1)=>{const m=new T.ShaderMaterial({vertexShader:ptVS,fragmentShader:ptFS,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  uniforms:{uTime:{value:0},uSize:{value:size},uPix:{value:1},uColor:{value:new T.Color(color)},uOpacity:{value:op}}});mats.push(m);return m;};
+ const mkPts=(arr,color,size,op=1,parent)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(arr,3));const sd=new Float32Array(arr.length/3);for(let i=0;i<sd.length;i++)sd[i]=rnd();g.setAttribute('aSeed',new T.BufferAttribute(sd,1));const p=new T.Points(g,mkMat(color,size,op));p.frustumCulled=false;(parent||scene).add(p);return p;};
+ const fill=(n,f)=>{const a=new Float32Array(n*3);for(let i=0;i<n;i++){const p=f(i);a[i*3]=p[0];a[i*3+1]=p[1];a[i*3+2]=p[2];}return a;};
+ const wire=(geo,color,op,parent)=>{const m=new T.Mesh(geo,new T.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false}));if(parent)parent.add(m);return m;};
+ const edges=(geo,color,op,parent)=>{const l=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false}));if(parent)parent.add(l);return l;};
+ const line=(a,b,color,op,parent)=>{const g=new T.BufferGeometry().setFromPoints([a,b]);const l=new T.Line(g,new T.LineBasicMaterial({color,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false}));if(parent)parent.add(l);return l;};
+
+ /* labels */
+ const labLayer=$('#labels'),labels=[];
+ const label=(st,obj,local,title,sub,color)=>{const el=document.createElement('div');el.className='lab';if(color)el.style.setProperty('--c',color);el.innerHTML=(title?`<b>${esc(title)}</b>`:'')+esc(sub||'');labLayer.appendChild(el);const L={st,obj,v:new T.Vector3(...local),el,on:false,force:null};labels.push(L);return L;};
+
+ /* ---- station 0: morphing cloud (hero) ---- */
+ const g0=stG[0];const N=innerWidth<700?3600:6000;
+ const mk=f=>fill(N,f);
+ const workers=[[2.5,1.2,.4],[-2.4,1.3,-.5],[2.1,-1.6,-.6],[-2.2,-1.5,.6],[0,2.4,-1.2]];
+ const fA=mk(i=>{const r=i/N;if(r<.32)return sph(1.15+gauss()*.03);if(r<.72){const w=workers[i%5],p=sph(.5+gauss()*.02);return[w[0]+p[0],w[1]+p[1],w[2]+p[2]];}const w=workers[i%5],t=rnd(),j=.035;return[w[0]*t+gauss()*j,w[1]*t+gauss()*j,w[2]*t+gauss()*j];});
+ const cen=Array.from({length:7},()=>sph(1.4+rnd()*1.4));
+ const fR=mk(i=>{if(i%12===0)return sph(3.3*Math.cbrt(rnd()));const c=cen[i%7],s=.28+(i%7)*.03;return[c[0]+gauss()*s,c[1]+gauss()*s,c[2]+gauss()*s];});
+ const rings=[[2.5,0,0],[1.85,1.1,.3],[1.2,-.5,1.1],[.6,.4,-.8]];
+ const fE=mk(i=>{const g=rings[i%4],a=rnd()*6.2832,b=rnd()*6.2832,tb=.07;let x=(g[0]+tb*Math.cos(b))*Math.cos(a),y=(g[0]+tb*Math.cos(b))*Math.sin(a),z=tb*Math.sin(b);const cx=Math.cos(g[1]),sx=Math.sin(g[1]);[y,z]=[y*cx-z*sx,y*sx+z*cx];const cy=Math.cos(g[2]),sy=Math.sin(g[2]);[x,z]=[x*cy+z*sy,-x*sy+z*cy];return[x,y,z];});
+ const boxes=[[0,0,0,3.4],[-1.05,-.2,0,.85],[0,-.2,0,.85],[1.05,-.2,0,.85],[0,.95,0,.85]];
+ const fD=mk(i=>{const b=boxes[i%9<4?0:1+(i%4)],h=b[3]/2,e=Math.floor(rnd()*12),t=rnd()*2-1,ax=e>>2,s1=e&1?h:-h,s2=e&2?h:-h,j=()=>gauss()*.015;const p=ax===0?[t*h,s1,s2]:ax===1?[s1,t*h,s2]:[s1,s2,t*h];return[b[0]+p[0]+j(),b[1]+p[1]+j(),b[2]+p[2]+j()];});
+ const forms=[fA,fR,fE,fD];
+ const pos=new Float32Array(fA),from=new Float32Array(N*3),delay=new Float32Array(N),sA=new Float32Array(N),tone=new Float32Array(N);
+ for(let i=0;i<N;i++){delay[i]=rnd();sA[i]=rnd();tone[i]=rnd()<.22?1:rnd()*.35;}
+ const hg=new T.BufferGeometry();hg.setAttribute('position',new T.BufferAttribute(pos,3));hg.setAttribute('aSeed',new T.BufferAttribute(sA,1));hg.setAttribute('aTone',new T.BufferAttribute(tone,1));
+ const hmat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  uniforms:{uTime:{value:0},uSize:{value:34},uPix:{value:1},uMouse:{value:new T.Vector3(99,99,99)},uMouseOn:{value:0}},
+  vertexShader:`attribute float aSeed;attribute float aTone;uniform float uTime;uniform float uSize;uniform float uPix;uniform vec3 uMouse;uniform float uMouseOn;varying float vTone;varying float vA;
+  void main(){vec3 p=position+0.045*vec3(sin(uTime*.8+aSeed*6.28),cos(uTime*.7+aSeed*9.1),sin(uTime*.6+aSeed*4.3));vec4 w=modelMatrix*vec4(p,1.0);vec3 d=w.xyz-uMouse;float r=length(d);float f=uMouseOn*smoothstep(1.5,0.0,r);w.xyz+=normalize(d+vec3(1e-4))*f*.75;
+  vec4 mv=viewMatrix*w;gl_Position=projectionMatrix*mv;gl_PointSize=uSize*uPix*(.55+aSeed*.9)/-mv.z;vTone=aTone;vA=(.55+.45*f)*smoothstep(95.0,10.0,-mv.z);}`,
+  fragmentShader:`varying float vTone;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=smoothstep(.5,0.0,d);a*=a;vec3 c=mix(vec3(.30,.70,.73),vec3(.92,.98,.98),vTone);gl_FragColor=vec4(c,a*vA);}`});
+ const hero=new T.Points(hg,hmat);hero.frustumCulled=false;g0.add(hero);
+ const core0=wire(new T.IcosahedronGeometry(.62,1),C.teal2,.3,g0);
+ wire(new T.IcosahedronGeometry(3.7,2),C.teal,.035,g0);
+ let mStart=-1e9,target=fA;const MORPH=1900;
+ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ const morph=i=>{from.set(pos);target=forms[i];mStart=performance.now();if(reduce||paused){mStart=-1e9;pos.set(target);hg.attributes.position.needsUpdate=true;}};
+ const stepMorph=now=>{const el=now-mStart;if(el>MORPH+60)return;for(let i=0;i<N;i++){let t=(el-delay[i]*650)/1150;t=t<0?0:t>1?1:t;const e=ease(t),b=Math.sin(Math.PI*e)*.9,k=i*3;
+  const fx=from[k],fy=from[k+1],fz=from[k+2],tx=target[k],ty=target[k+1],tz=target[k+2],mx=(fx+tx)*.5,my=(fy+ty)*.5,mz=(fz+tz)*.5,ml=Math.hypot(mx,my,mz)+.3;
+  pos[k]=fx+(tx-fx)*e+mx/ml*b;pos[k+1]=fy+(ty-fy)*e+my/ml*b;pos[k+2]=fz+(tz-fz)*e+mz/ml*b;}hg.attributes.position.needsUpdate=true;};
+
+ /* ---- station 1: seven gates ---- */
+ const g1=stG[1];const gates=[];
+ for(let k=0;k<7;k++){const r=new T.Mesh(new T.TorusGeometry(1.25,.03,8,96),new T.MeshBasicMaterial({color:k===5?C.sand:C.teal2,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false}));
+  r.position.set(-4.2+k*1.4,Math.sin(k*.9)*.5,-k*1.6+4);r.rotation.y=.95;g1.add(r);gates.push(r);
+  label(1,r,[0,k%2?-1.75:1.55,0],method[k][0],'gate '+(k+1),k===5?'#d9b25f':null);}
+ const flowN=520,flowArr=new Float32Array(flowN*3),flowS=new Float32Array(flowN);for(let i=0;i<flowN;i++)flowS[i]=rnd();
+ const flow=mkPts(flowArr,C.white,30,.9,g1);
+ const gatePath=new T.CatmullRomCurve3(gates.map(r=>r.position.clone()).concat([new T.Vector3(6,0,-8)]));gatePath.points.unshift(new T.Vector3(-8,0,7));
+ const tmpV=new T.Vector3();
+ const stepFlow=t=>{for(let i=0;i<flowN;i++){const u=Math.abs(t*.06+flowS[i])%1;gatePath.getPoint(u,tmpV);const a=flowS[i]*40+t;const rr=.35+((flowS[i]*7)%1)*.55;flowArr[i*3]=tmpV.x+Math.cos(a)*rr*.3;flowArr[i*3+1]=tmpV.y+Math.sin(a)*rr;flowArr[i*3+2]=tmpV.z+Math.cos(a)*rr;}flow.geometry.attributes.position.needsUpdate=true;};
+
+ /* ---- station 2: HSBC anomaly field ---- */
+ const g2=stG[2];
+ mkPts(fill(2000,()=>[gauss()*2.4,gauss()*1.1,gauss()*1.8]),C.ice,24,.55,g2);
+ const outl=fill(46,()=>{const p=sph(3.1+rnd()*1.3);return[p[0]*1.2,p[1]*.8,p[2]];});
+ mkPts(outl,C.coral,90,1,g2);
+ const grid=new T.GridHelper(14,28,0x5fb7bd,0x1d3b41);grid.position.y=-2.6;grid.material.transparent=true;grid.material.opacity=.35;g2.add(grid);
+ const flags=[];for(let k=0;k<6;k++){const r=new T.Mesh(new T.RingGeometry(.28,.31,40),new T.MeshBasicMaterial({color:C.coral,transparent:true,opacity:.9,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));r.position.set(outl[k*3],outl[k*3+1],outl[k*3+2]);g2.add(r);flags.push(r);}
+ const bound=wire(new T.SphereGeometry(2.9,24,14),C.teal,.06,g2);bound.scale.set(1.2,.62,.9);
+ label(2,flags[0],[0,.5,0],'Outlier flagged','isolation forest','#e0866f');
+ label(2,g2,[-3.2,2.2,0],'XGBoost + SMOTE','fewer false negatives','#e0866f');
+ label(2,g2,[2.4,-2.2,1],'BERT + spaCy NER','regulatory documents','#e0866f');
+
+ /* ---- station 3: Techsters documents → clusters ---- */
+ const g3=stG[3];const docs=[];
+ for(let k=0;k<12;k++){const pg=new T.PlaneGeometry(1.5,2);const m=new T.Mesh(pg,new T.MeshBasicMaterial({color:C.sand,transparent:true,opacity:.05,side:T.DoubleSide,depthWrite:false}));m.position.set(-3.6+k*.05,k*.04-.2,-k*.22+1.2);m.rotation.y=.7;g3.add(m);edges(pg,C.sand,.45,m);docs.push(m);}
+ const cc=Array.from({length:6},(_,k)=>new T.Vector3(1.4+rnd()*1.7,(k-2.5)*.85+gauss()*.25,gauss()*1.1));
+ mkPts(fill(1400,i=>{const c=cc[i%6];return[c.x+gauss()*.3,c.y+gauss()*.3,c.z+gauss()*.3];}),C.sand,42,1,g3);
+ const fN=700,fArr=new Float32Array(fN*3),fS=new Float32Array(fN),fC=new Int8Array(fN);for(let i=0;i<fN;i++){fS[i]=rnd();fC[i]=i%6;}
+ const fpts=mkPts(fArr,C.white,26,.85,g3);
+ const docStart=new T.Vector3(-3.3,0,.6);
+ const stepDocs=t=>{for(let i=0;i<fN;i++){const u=(t*.18+fS[i])%1,e=u*u*(3-2*u),c=cc[fC[i]],j=(fS[i]*997)%1;
+  const sx=docStart.x+(j-.5)*.8,sy=docStart.y+((fS[i]*31)%1-.5)*1.6,sz=docStart.z;
+  fArr[i*3]=sx+(c.x+(j-.5)*.5-sx)*e;fArr[i*3+1]=sy+(c.y-sy)*e+Math.sin(Math.PI*e)*1.3;fArr[i*3+2]=sz+(c.z-sz)*e;}fpts.geometry.attributes.position.needsUpdate=true;};
+ label(3,g3,[-3.6,1.7,1],'40,000+ documents','chunked and embedded','#d9b25f');
+ label(3,g3,[cc[0].x,cc[0].y+.9,cc[0].z],'Semantic clusters','−38% irrelevant chunks','#d9b25f');
+ label(3,g3,[1.6,-3,0],'FAISS → Pinecone','zero downtime','#d9b25f');
+
+ /* ---- station 4: New York Life agent graph ---- */
+ const g4=stG[4];
+ const sup=wire(new T.IcosahedronGeometry(1.1,1),C.teal2,.55,g4);
+ mkPts(fill(700,()=>sph(.95*Math.cbrt(rnd()))),C.white,30,.8,g4);
+ const wpos=[[3.1,1.4,.3],[-3,1.3,-.4],[2.8,-1.6,-.8],[-2.7,-1.7,.6],[.3,2.9,-1.4]].map(a=>new T.Vector3(...a));
+ const wnames=[['Retriever','hybrid search'],['Tool agent','Graph API calls'],['Synthesizer','cited answers'],['Evaluator','RAGAS gates'],['Guardrails','schema + topics']];
+ const wmesh=wpos.map((p,k)=>{const m=wire(new T.OctahedronGeometry(.5,0),C.teal,.8,g4);m.position.copy(p);mkPts(fill(160,()=>{const q=sph(.42*Math.cbrt(rnd()));return[p.x+q[0],p.y+q[1],p.z+q[2]];}),C.teal2,24,.8,g4);line(new T.Vector3(),p,C.teal,.35,g4);label(4,m,[0,.85,0],wnames[k][0],wnames[k][1]);return m;});
+ const mem=wire(new T.CylinderGeometry(.7,.7,.8,24,3),C.sand,.4,g4);mem.position.set(0,-3,0);line(new T.Vector3(),mem.position,C.sand,.35,g4);
+ label(4,mem,[0,-.9,0],'PostgreSQL checkpoints','resumable state','#d9b25f');
+ label(4,sup,[0,1.5,0],'Supervisor','plans and routes');
+ const pulseN=14,pArr=new Float32Array(pulseN*3),pS=new Float32Array(pulseN);for(let i=0;i<pulseN;i++)pS[i]=rnd();
+ const pulses=mkPts(pArr,C.white,110,1,g4);
+ const stepPulses=t=>{for(let i=0;i<pulseN;i++){const u=(t*.35+pS[i])%1,w=wpos[i%5],out=u<.5,f=out?u*2:2-u*2,e=f*f*(3-2*f);pArr[i*3]=w.x*e;pArr[i*3+1]=w.y*e;pArr[i*3+2]=w.z*e;}pulses.geometry.attributes.position.needsUpdate=true;};
+
+ /* ---- station 5: project orbit ---- */
+ const g5=stG[5];const orbit=new T.Group();g5.add(orbit);
+ wire(new T.TorusKnotGeometry(.5,.12,120,10),C.vio,.4,g5);
+ const PN=Math.max(1,projects.length);const panels=projects.map((p,k)=>{const a=k/PN*6.2832,pg=new T.PlaneGeometry(2.1,1.3);const m=new T.Mesh(pg,new T.MeshBasicMaterial({color:C.vio,transparent:true,opacity:.08,side:T.DoubleSide,depthWrite:false}));
+  m.position.set(Math.cos(a)*3.2,Math.sin(k*1.7)*.5,Math.sin(a)*3.2);m.lookAt(0,m.position.y,0);orbit.add(m);edges(pg,C.vio,.8,m);
+  const L=label(5,m,[0,0,0],p.name,p.status||'',logoColors[p.logo]||'#a99cff');L.depth=true;return m;});
+ mkPts(fill(900,()=>{const a=rnd()*6.2832,r=3.2+gauss()*.22;return[Math.cos(a)*r,gauss()*.12,Math.sin(a)*r];}),C.vio,18,.6,orbit);
+
+ /* ---- station 6: skill galaxy ---- */
+ const g6=stG[6];const catKeys=['llm','rag','eng','ml'],catCol=[C.teal2,C.sand,C.ice,C.coral],catHex=['#7fd0d5','#d9b25f','#8ec5ff','#e0866f'];
+ const catCenter=catKeys.map((k,i)=>{const a=i/4*6.2832+.4;return new T.Vector3(Math.cos(a)*3.4,(i%2?.9:-.7),Math.sin(a)*3.4);});
+ const catMats={};
+ mkPts(fill(3200,i=>{const arm=i%2,t=rnd(),a=t*7+arm*Math.PI,r=.4+t*6.2;return[Math.cos(a)*r+gauss()*.3,gauss()*.18,Math.sin(a)*r+gauss()*.3];}),C.ice,22,.6,g6);
+ catKeys.forEach((k,i)=>{const c=catCenter[i];const dust=mkPts(fill(700,()=>[c.x+gauss()*.8,c.y+gauss()*.45,c.z+gauss()*.8]),catCol[i],30,.8,g6);
+  const gs=groups.filter(g=>g[1]===k);const nodes=[];gs.forEach((g,gi)=>{const ga=gi/Math.max(1,gs.length)*6.2832+i,off=new T.Vector3(Math.cos(ga)*1.25,(gi%2?.5:-.5),Math.sin(ga)*1.25).multiplyScalar(gs.length>1?1:0);g[2].forEach(()=>{const q=sph(.38*Math.cbrt(rnd()));nodes.push([c.x+off.x+q[0],c.y+off.y+q[1],c.z+off.z+q[2]]);});
+   label(6,g6,[c.x+off.x,c.y+off.y+.55,c.z+off.z],g[0],g[2].length+' tools',catHex[i]).cat=k;});
+  const np=mkPts(fill(nodes.length,j=>nodes[j]),catCol[i],130,1,g6);
+  catMats[k]=[dust.material,np.material];
+  label(6,g6,[c.x,c.y-1.3,c.z],cats.find(x=>x[0]===k)[1],gs.reduce((s,g)=>s+g[2].length,0)+' tools',catHex[i]).catHead=k;});
+ let selCat='all';const catOp={llm:1,rag:1,eng:1,ml:1};
+ const setCat=k=>{selCat=k;};
+
+ /* ---- station 7: retrieval sphere ---- */
+ const g7=stG[7];const kbArr=fill(2400,()=>{const p=sph(2.9*Math.cbrt(rnd()));return p;});
+ mkPts(kbArr,C.ice,22,.6,g7);wire(new T.IcosahedronGeometry(3.1,2),C.teal,.05,g7);
+ const beamG=new T.BufferGeometry().setFromPoints([new T.Vector3(-9,5,3),new T.Vector3()]);
+ const beam=new T.Line(beamG,new T.LineBasicMaterial({color:C.white,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));g7.add(beam);
+ const hitArr=new Float32Array(8*3);const hits=mkPts(hitArr,C.teal2,120,0,g7);
+ const qLab=label(7,g7,[0,0,0],'Top-k neighbours','query hit');qLab.force=0;
+ label(7,g7,[-2.6,3.4,0],'Knowledge sphere','one résumé, embedded');
+ let qStart=-1e9;
+ const query=()=>{const k=Math.floor(rnd()*2400);const tp=new T.Vector3(kbArr[k*3],kbArr[k*3+1],kbArr[k*3+2]);
+  const ap=beamG.attributes.position.array;ap[3]=tp.x;ap[4]=tp.y;ap[5]=tp.z;beamG.attributes.position.needsUpdate=true;
+  for(let i=0;i<8;i++){const q=sph(.45*rnd());hitArr[i*3]=tp.x+q[0];hitArr[i*3+1]=tp.y+q[1];hitArr[i*3+2]=tp.z+q[2];}hits.geometry.attributes.position.needsUpdate=true;
+  qLab.v.set(tp.x,tp.y+.7,tp.z);qStart=performance.now();};
+
+ /* ---- station 8: contact core ---- */
+ const g8=stG[8];wire(new T.IcosahedronGeometry(1,1),C.teal2,.55,g8);mkPts(fill(600,()=>sph(.9*Math.cbrt(rnd()))),C.white,30,.8,g8);
+ const ripples=[0,1,2].map(()=>{const r=new T.Mesh(new T.TorusGeometry(1.4,.02,6,100),new T.MeshBasicMaterial({color:C.teal2,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false}));r.rotation.x=Math.PI/2;g8.add(r);return r;});
+ mkPts(fill(1200,()=>{const a=rnd()*6.2832,r=2.4+rnd()*3.2;return[Math.cos(a)*r,gauss()*.1,Math.sin(a)*r];}),C.teal,16,.55,g8);
+ label(8,g8,[0,1.8,0],'Chicago, Illinois','open to new roles');
+
+ /* ---- trace pipe + packets ---- */
+ const pipe=new T.CatmullRomCurve3(S.map(p=>p.clone()));
+ mkPts(fill(2600,i=>{const p=pipe.getPoint(i/2600);return[p.x+gauss()*.05,p.y+gauss()*.05,p.z];}),C.teal,14,.35);
+ const pkN=36,pkArr=new Float32Array(pkN*3),pkS=new Float32Array(pkN);for(let i=0;i<pkN;i++)pkS[i]=rnd();
+ const packets=mkPts(pkArr,C.white,60,.9);
+ const stepPackets=t=>{for(let i=0;i<pkN;i++){pipe.getPoint(Math.abs(t*.012+pkS[i])%1,tmpV);pkArr[i*3]=tmpV.x;pkArr[i*3+1]=tmpV.y;pkArr[i*3+2]=tmpV.z;}packets.geometry.attributes.position.needsUpdate=true;};
+
+ /* ---- stars + warp ---- */
+ const starArr=fill(2400,()=>[(rnd()-.5)*150,(rnd()-.5)*90,40-rnd()*430]);
+ mkPts(starArr,C.white,18,.55);
+ const wN=700,wArr=new Float32Array(wN*6);for(let i=0;i<wN;i++){const k=Math.floor(rnd()*2400);wArr[i*6]=wArr[i*6+3]=starArr[k*3];wArr[i*6+1]=wArr[i*6+4]=starArr[k*3+1];wArr[i*6+2]=wArr[i*6+5]=starArr[k*3+2];}
+ const wg=new T.BufferGeometry();wg.setAttribute('position',new T.BufferAttribute(wArr,3));
+ const warp=new T.LineSegments(wg,new T.LineBasicMaterial({color:0xcfeff1,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));warp.frustumCulled=false;scene.add(warp);
+
+ /* ---- camera rails ---- */
+ let wide=true,camC,lookC;
+ const build=()=>{wide=innerWidth>860;const P=[],L=[];
+  S.forEach((s,i)=>{const off=wide?(i===0?3.2:i===6?3.6:i===5?4.2:4.8):0,d=i===0?9.5:i===5?14:i===6?12.5:13.5,yo=wide?0:(i===0?-2.4:-1.2);
+   const l=new T.Vector3(s.x-off,s.y+yo,s.z);L.push(l);P.push(new T.Vector3(l.x,l.y+.9,l.z+d));});
+  camC=new T.CatmullRomCurve3(P,false,'centripetal');lookC=new T.CatmullRomCurve3(L,false,'centripetal');};
+ const resize=()=>{const pr=Math.min(devicePixelRatio||1,2);renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  mats.forEach(m=>m.uniforms.uPix.value=pr);hmat.uniforms.uPix.value=pr;build();};
+ addEventListener('resize',resize);resize();
+
+ /* ---- pointer ---- */
+ const ray=new T.Raycaster(),ndc=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,0,1),0),hit=new T.Vector3();
+ let px=0,py=0,mOn=0,mT=0;
+ addEventListener('pointermove',e=>{px=e.clientX/innerWidth*2-1;py=-(e.clientY/innerHeight)*2+1;if(e.pointerType==='touch'){mT=0;return;}ndc.set(px,py);ray.setFromCamera(ndc,camera);if(ray.ray.intersectPlane(plane,hit)){hmat.uniforms.uMouse.value.copy(hit);mT=1;}},{passive:true});
+ document.addEventListener('pointerleave',()=>{mT=0;});
+
+ const camPos=new T.Vector3(),look=new T.Vector3(),prj=new T.Vector3(),wp=new T.Vector3(),hubW=new T.Vector3();
+ let t=0;
+ const render=(u,vel,dt,now)=>{
+  if(!paused)t+=dt;
+  const near=i=>Math.abs(u-i)<1.4;
+  mats.forEach(m=>m.uniforms.uTime.value=t);hmat.uniforms.uTime.value=t;
+  if(near(0)){stepMorph(now);mOn+=((u<.4?mT:0)-mOn)*.12;hmat.uniforms.uMouseOn.value=mOn;hero.rotation.y=t*.12+px*.3;hero.rotation.x=-py*.15+Math.sin(t*.3)*.06;core0.rotation.x=t*.4;core0.rotation.y=t*.25;}
+  if(near(1)){stepFlow(t);gates.forEach((r,k)=>{r.scale.setScalar(1+.06*Math.sin(t*2.2-k*.7));});}
+  if(near(2)){g2.rotation.y=t*.05;flags.forEach((f,k)=>{f.lookAt(camera.position);f.scale.setScalar(1+.25*Math.sin(t*3+k));});}
+  if(near(3)){stepDocs(t);g3.rotation.y=Math.sin(t*.15)*.15;}
+  if(near(4)){stepPulses(t);sup.rotation.y=t*.3;sup.rotation.x=t*.17;wmesh.forEach((m,k)=>{m.rotation.y=t*(.5+k*.1);});g4.rotation.y=Math.sin(t*.12)*.25;mem.rotation.y=t*.2;}
+  if(near(5)){orbit.rotation.y=t*.12;}
+  if(near(6)){g6.rotation.y=t*.035;catKeys.forEach(k=>{const tg=selCat==='all'||selCat===k?1:.1;catOp[k]+=(tg-catOp[k])*.08;catMats[k][0].uniforms.uOpacity.value=.7*catOp[k];catMats[k][1].uniforms.uOpacity.value=catOp[k];});}
+  if(near(7)){g7.rotation.y=t*.06;const q=(now-qStart)/1600;const a=q<0||q>1?0:Math.sin(Math.PI*Math.min(1,q*1.3));beam.material.opacity=a*.9;hits.material.uniforms.uOpacity.value=q<0||q>2.5?0:Math.max(0,1-Math.max(0,q-1)/1.5);qLab.force=q>=0&&q<2.5?1:0;}
+  if(near(8)){ripples.forEach((r,k)=>{const f=((t*.25)+k/3)%1;r.scale.setScalar(.6+f*3);r.material.opacity=.6*(1-f);});}
+  stepPackets(t);
+  /* camera */
+  const n=S.length-1,cu=Math.min(Math.max(u,0),n)/n;camC.getPoint(cu,camPos);lookC.getPoint(cu,look);
+  camera.position.set(camPos.x+px*(wide?.6:.2),camPos.y+py*(wide?.4:.1),camPos.z);camera.lookAt(look);
+  /* warp streaks */
+  const w=Math.min(1,Math.abs(vel)*1.6);warp.material.opacity=reduce?0:w*.55;
+  if(w>.02&&!reduce){const len=w*14*Math.sign(vel||1);for(let i=0;i<wN;i++)wArr[i*6+5]=wArr[i*6+2]+len;wg.attributes.position.needsUpdate=true;}
+  renderer.render(scene,camera);
+  /* labels */
+  const showLabels=innerWidth>860;
+  for(const L of labels){let vis=showLabels&&Math.abs(u-L.st)<.42;
+   if(L.cat&&!(selCat===L.cat))vis=false;
+   if(L.catHead&&!(selCat==='all'||selCat===L.catHead))vis=false;
+   if(L.force===0)vis=false;
+   let op='0';
+   if(vis){wp.copy(L.v);L.obj.localToWorld(wp);prj.copy(wp).project(camera);
+    if(prj.z>1||Math.abs(prj.x)>1.1||Math.abs(prj.y)>1.1)vis=false;
+    else{L.el.style.transform=`translate(${(prj.x*.5+.5)*innerWidth}px,${(-prj.y*.5+.5)*innerHeight}px)`;op='1';
+     if(L.depth){g5.getWorldPosition(hubW);if(wp.distanceTo(camera.position)>hubW.distanceTo(camera.position)+.4)op='0';}}}
+   if(L.op!==op){L.op=op;L.el.style.opacity=op;}}
+ };
+ morph(0);
+ return{render,morph,setCat,query,camera};
+})();
+if(!world)document.body.classList.add('nogl');
+
+/* ================= main loop ================= */
+let uS=0,last=performance.now(),prevU=0;
+const loop=now=>{requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+ if(!paused&&!document.hidden){const p=(now-cycleStart)/CYCLE;barI.style.width=Math.min(p,1)*100+'%';if(p>=1)goChap(chap+1);}
+ const uT=uFromScroll();uS+=(uT-uS)*(reduce?1:Math.min(1,dt*4.2));const vel=dt>0?(uS-prevU)/dt:0;prevU=uS;
+ const st=Math.round(uS);onStation(Math.min(stations.length-1,Math.max(0,st)));
+ railFill.style.height=(uS/(stations.length-1))*(rail.clientHeight-44)+'px';
+ if(world&&!document.hidden)world.render(uS,vel,dt,now);};
+requestAnimationFrame(loop);
+
+/* ================= reveal, decode, count-up ================= */
+const glyphs='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const decode=h=>{if(reduce||h.dataset.done)return;h.dataset.done=1;const txt=h.textContent;h.setAttribute('aria-label',txt);const t0=performance.now(),dur=900;
+ const f=now=>{const p=Math.min(1,(now-t0)/dur),k=Math.floor(p*txt.length);let s=txt.slice(0,k);for(let i=k;i<txt.length;i++)s+=txt[i]===' '?' ':glyphs[(Math.random()*glyphs.length)|0];h.textContent=s;if(p<1)requestAnimationFrame(f);else h.textContent=txt;};requestAnimationFrame(f);};
+const countUp=el=>{if(reduce)return;const n=+el.dataset.n,suf=el.dataset.suf||'',t0=performance.now(),dur=1500;
+ const f=now=>{const p=Math.min(1,(now-t0)/dur),v=Math.round(n*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('en-US')+suf;if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);};
+if('IntersectionObserver' in window){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('.dec').forEach(decode);io.unobserve(e.target);}}),{threshold:.08});
+ $$('.rv').forEach(el=>io.observe(el));document.documentElement.classList.add('js');}
+
+/* ================= boot ================= */
+const boot=$('#boot'),bootLog=$('#bootLog'),bootBar=$('#bootBar');
+const bootDone=()=>{if(boot.classList.contains('done'))return;boot.classList.add('done');$$('.metric strong[data-n]').forEach(countUp);};
+if(reduce)bootDone();else{
+ const lines=['loading model weights','compiling multi-agent graph','connecting enterprise systems','applying permission and security policies','calibrating evaluation gates','runtime ready'];let i=0;
+ const step=()=>{if(i<lines.length){bootLog.insertAdjacentHTML('beforeend',`<div class="ln"><span>›</span> ${lines[i]}${i===lines.length-1?'':' …'}</div>`);i++;bootBar.style.width=i/lines.length*100+'%';setTimeout(step,i===lines.length?380:230);}else bootDone();};
+ step();setTimeout(bootDone,3200);boot.addEventListener('click',bootDone);}
+}
+
+</script>
+</body>
+</html>
