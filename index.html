@@ -213,6 +213,25 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
 .job .card{max-width:720px}
 .comp{margin-top:18px}
 .comp .chips span{font:500 12.5px Inter,sans-serif;color:#d6dfe0;padding:5px 10px;border-color:rgba(95,183,189,.35);background:rgba(95,183,189,.06)}
+
+/* project details dialog */
+.pj-dlg{border:1px solid var(--rule);padding:0;color:var(--ink);background:#0b1619;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 32px);box-shadow:0 40px 100px -20px rgba(0,0,0,.8)}
+.pj-dlg::backdrop{background:rgba(3,8,10,.7);backdrop-filter:blur(5px)}
+.pj-dlg[open]{animation:pdin .3s cubic-bezier(.2,.7,.2,1)}
+.pjd-head{display:grid;grid-template-columns:56px minmax(0,1fr) 44px;gap:16px;align-items:center;padding:22px 22px 16px;border-bottom:1px solid var(--rule)}
+.pjd-head h2{font-size:26px;margin:0 0 4px}
+.pjd-head .kk{font-size:13px;color:var(--mute)}
+.x2{width:44px;height:44px;border:1px solid var(--rule);background:none;color:#fff;font:400 22px/1 Inter,sans-serif;cursor:pointer}
+.x2:hover{border-color:var(--teal2)}
+.pjd-body{padding:6px 22px 22px}
+.pjd-body section{padding:14px 0;border-bottom:1px solid var(--rule)}
+.pjd-body h3{font:500 12.5px "JetBrains Mono",monospace;color:var(--teal2);margin-bottom:6px}
+.pjd-body p{margin:0;color:#d6dfe0;font-size:15.5px;line-height:1.6}
+.pjd-body .plinks{margin-top:16px}
+.pj h3 button{all:unset;cursor:pointer}
+.pj h3 button:hover,.pj h3 button:focus-visible{color:var(--teal2);text-decoration:underline;text-underline-offset:4px}
+.plinks button.det{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;font:600 13.5px Inter,sans-serif;border:1px solid var(--teal);background:rgba(95,183,189,.1);color:var(--teal2);cursor:pointer}
+.plinks button.det:hover{background:var(--teal);color:#071012}
 /* projects v2 */
 .card.wide{max-width:720px}
 .proj{grid-template-columns:minmax(0,1fr)!important;gap:0}
@@ -402,6 +421,15 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
   <div class="sfoot" id="sFoot">Top matches by similarity · ↑ ↓ to move · Enter to fly there</div>
 </dialog>
 
+<dialog class="pj-dlg" id="pjd" aria-labelledby="pjdName">
+  <div class="pjd-head"><div class="logo-t" id="pjdLogo"></div><div><h2 id="pjdName"></h2><div class="kk" id="pjdKind"></div></div><button type="button" class="x2" id="pjdX" aria-label="Close project details">×</button></div>
+  <div class="pjd-body">
+    <section><h3>What it is</h3><p id="pjdWhat"></p></section>
+    <section><h3>The problem it solves</h3><p id="pjdProblem"></p></section>
+    <section><h3>How it helps</h3><p id="pjdHelps"></p></section>
+    <div class="plinks" id="pjdLinks"></div>
+  </div>
+</dialog>
 <dialog class="pd" id="pd" aria-labelledby="pdName">
   <div class="ph" id="pdPh"><span class="mono-big">B</span><button type="button" class="x" id="pdX" aria-label="Close profile">×</button></div>
   <div class="info">
@@ -422,7 +450,7 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
   "kind": "New York Life · Production",
   "status": "Production",
   "logo": "policy",
-  "desc": "Permission-aware retrieval over SharePoint, Outlook and Teams, with multi-agent orchestration and evaluation-gated releases.",
+  "desc": "An internal AI assistant that answers employees' questions from policy documents and company knowledge in Microsoft 365.",
   "stack": [
    "LangGraph",
    "Azure AI Search",
@@ -436,7 +464,10 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
     "url": "#nyl"
    }
   ],
-  "source": "resume"
+  "source": "resume",
+  "what": "An internal AI assistant for New York Life employees. It answers questions about policy documents and pulls the right information from SharePoint, Outlook and Teams.",
+  "problem": "Policy knowledge is spread across long documents and many Microsoft 365 locations, so finding a reliable answer takes time. Any AI tool also has to respect exactly who is allowed to see what.",
+  "helps": "Employees ask in plain language and get answers drawn only from documents they're allowed to access. Every release is checked for accuracy before it goes live, so people can trust the answers."
  },
  {
   "id": "compliance-retrieval",
@@ -444,7 +475,7 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
   "kind": "Techsters · Production",
   "status": "Production",
   "logo": "docs",
-  "desc": "The company's first LLM retrieval pipeline over 40,000+ compliance and financial documents, benchmarked against an expert-built golden set.",
+  "desc": "An AI search assistant that helps support, compliance and legal teams find answers across 40,000+ documents.",
   "stack": [
    "LangChain",
    "FAISS",
@@ -458,7 +489,10 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
     "url": "#techsters"
    }
   ],
-  "source": "resume"
+  "source": "resume",
+  "what": "An AI search assistant for support, compliance and legal teams, covering more than 40,000 compliance and financial documents.",
+  "problem": "The old keyword search missed relevant documents, and support teams had complained about it for years.",
+  "helps": "Teams ask questions in plain language and get answers grounded in the right documents, available through three internal portals. Quality was measured against a 200-question test set built with compliance experts, so improvements were proven, not assumed."
  },
  {
   "id": "insurepilot-ai",
@@ -466,7 +500,7 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
   "kind": "Independent · Insurance",
   "status": "Live",
   "logo": "shield",
-  "desc": "A personal AI insurance co-pilot that explains policies, claims and health benefits in plain English and acts only with the user's approval. A LangGraph supervisor routes work to specialist agents over hybrid RAG with cited answers, all on synthetic data.",
+  "desc": "A personal AI insurance co-pilot that makes policies, claims and health benefits easy to understand.",
   "stack": [
    "LangGraph",
    "FastAPI",
@@ -486,7 +520,10 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
    }
   ],
   "repo": "BhavaniShankarRangam/InsurePilot-AI",
-  "source": "github"
+  "source": "github",
+  "what": "A personal AI insurance co-pilot. It's one assistant that understands your policies, claims, health benefits and documents, and explains them in plain English.",
+  "problem": "Insurance is hard to understand. Coverage is buried in long policy documents, and claims, medical bills and authorizations are scattered across different places, so people miss problems or don't know what they're covered for.",
+  "helps": "It answers coverage questions with citations to the exact policy section, watches for issues such as a denied claim or a possible billing discrepancy, and takes actions like submitting a claim only after you approve them. The live demo runs on a realistic synthetic profile, so anyone can try it without signing up."
  },
  {
   "id": "talentmatch-ai",
@@ -494,7 +531,7 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
   "kind": "Independent · Recruiting",
   "status": "Milestone 1 demo",
   "logo": "match",
-  "desc": "An enterprise recruitment assistant that compares resumes with a recruiter-approved rubric and gives an explainable 0–100 alignment score, with evidence by page and section, prompt-injection handling and tenant isolation.",
+  "desc": "A recruitment assistant that helps recruiters shortlist candidates against a clear, approved set of criteria.",
   "stack": [
    "Python",
    "FastAPI",
@@ -509,7 +546,10 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
    }
   ],
   "repo": "BhavaniShankarRangam/Talentmatch-ai",
-  "source": "github"
+  "source": "github",
+  "what": "An enterprise recruitment assistant that compares each resume with a recruiter-approved rubric for a job opening.",
+  "problem": "Screening many resumes by hand is slow, and black-box AI scores are hard to trust, explain or audit.",
+  "helps": "Each candidate gets an explainable 0–100 alignment score with the supporting evidence by page and section. Recruiters can filter by score range, compare candidates and send a shortlist. It never rejects anyone or makes hiring decisions; people stay in control. The current version is a local demo."
  },
  {
   "id": "meridian-ai",
@@ -658,9 +698,24 @@ const stations=[
 $('#comp').innerHTML=['Agentic AI and multi-agent systems','RAG pipeline design','LLM evaluation and QA','Vector search and embeddings','Azure and AWS cloud','Python and FastAPI','DevSecOps and CI/CD','NLP and classical ML','Microsoft 365 and Graph APIs'].map(x=>`<span>${x}</span>`).join('');
 $('#method').innerHTML=method.map(([t,d])=>`<div class="mstep"><h3>${t}</h3><p>${d}</p></div>`).join('');
 jobs.forEach((j,i)=>{$(`[data-job="${i}"]`).outerHTML=`<div class="jg" data-job="${i}">${j.g.map(([h,bs])=>`<h4>${esc(h)}</h4><ul>${bs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`;$(`[data-tags="${i}"]`).innerHTML=j.t.map(x=>`<span>${esc(x)}</span>`).join('');});
-$('#proj').innerHTML=projects.map(p=>{const st=String(p.status||'');const cls=/live/i.test(st)?'live':/production/i.test(st)?'prod':'';
- const links=(p.links||[]).map((l,i)=>{const u=safeUrl(l.url);return u?`<a class="${i===0?'pri':''}" href="${esc(u)}">${esc(l.label)}${u.startsWith('#')?'':' ↗'}</a>`:'';}).join('');
- return `<article class="pj"><div class="logo-t" style="--lc:${logoColors[p.logo]||'#a99cff'}">${logoSvg(p.logo)}</div><div><div class="top"><h3>${esc(p.name)}</h3><span class="badge ${cls}"><i></i>${esc(st)}</span></div><div class="kk">${esc(p.kind||'')}</div><p>${esc(p.desc||'')}</p>${(p.stack||[]).length?`<div class="chips">${p.stack.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${links?`<div class="plinks">${links}</div>`:`<div class="pnote">${/team/i.test(p.kind||'')?'Private team repository. Details on request.':'Repository will be published when it goes live.'}</div>`}</div></article>`;}).join('');
+const hasInfo=p=>p.what&&p.problem&&p.helps;
+$('#proj').innerHTML=projects.map((p,pi)=>{const st=String(p.status||'');const cls=/live/i.test(st)?'live':/production/i.test(st)?'prod':'';
+ const links=(p.links||[]).map((l,i)=>{const u=safeUrl(l.url);return u?`<a class="${i===0&&!hasInfo(p)?'pri':''}" href="${esc(u)}">${esc(l.label)}${u.startsWith('#')?'':' ↗'}</a>`:'';}).join('');
+ const det=hasInfo(p)?`<button type="button" class="det" data-pi="${pi}" aria-haspopup="dialog">Details</button>`:'';
+ const title=hasInfo(p)?`<button type="button" data-pi="${pi}" aria-haspopup="dialog">${esc(p.name)}</button>`:esc(p.name);
+ return `<article class="pj"><div class="logo-t" style="--lc:${logoColors[p.logo]||'#a99cff'}">${logoSvg(p.logo)}</div><div><div class="top"><h3>${title}</h3><span class="badge ${cls}"><i></i>${esc(st)}</span></div><div class="kk">${esc(p.kind||'')}</div><p>${esc(p.desc||'')}</p>${(p.stack||[]).length?`<div class="chips">${p.stack.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${det||links?`<div class="plinks">${det}${links}</div>`:`<div class="pnote">${/team/i.test(p.kind||'')?'Private team repository. Details on request.':'Details will be shared when it goes live.'}</div>`}</div></article>`;}).join('');
+const pjd=$('#pjd');let pjBack=null;
+const openProject=pi=>{const p=projects[pi];if(!p||!hasInfo(p))return;pjBack=document.activeElement;
+ $('#pjdLogo').style.setProperty('--lc',logoColors[p.logo]||'#a99cff');$('#pjdLogo').innerHTML=logoSvg(p.logo);
+ $('#pjdName').textContent=p.name;$('#pjdKind').textContent=[p.kind,p.status].filter(Boolean).join(' · ');
+ $('#pjdWhat').textContent=p.what;$('#pjdProblem').textContent=p.problem;$('#pjdHelps').textContent=p.helps;
+ $('#pjdLinks').innerHTML=(p.links||[]).map((l,i)=>{const u=safeUrl(l.url);return u?`<a class="${i===0?'pri':''}" href="${esc(u)}">${esc(l.label)}${u.startsWith('#')?'':' ↗'}</a>`:'';}).join('');
+ if(typeof pjd.showModal==='function'){if(!pjd.open)pjd.showModal();}else pjd.setAttribute('open','');$('#pjdX').focus();};
+const closeProject=()=>{if(typeof pjd.close==='function')pjd.close();else pjd.removeAttribute('open');if(pjBack&&pjBack.focus)pjBack.focus();};
+$('#proj').addEventListener('click',e=>{const b=e.target.closest('button[data-pi]');if(b)openProject(+b.dataset.pi);});
+$('#pjdX').addEventListener('click',closeProject);
+pjd.addEventListener('click',e=>{if(e.target===pjd)closeProject();if(e.target.closest('#pjdLinks a[href^="#"]'))closeProject();});
+pjd.addEventListener('cancel',e=>{e.preventDefault();closeProject();});
 
 /* smooth in-page links (also close dialogs) */
 const scrollToId=(id,flash)=>{const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
@@ -685,7 +740,7 @@ const verbFix=w=>({Runs:'run',Leads:'lead',Works:'work'}[w]||w.charAt(0).toLower
 const corpus=[];
 jobs.forEach((j,i)=>{const r=roles[i];j.g.forEach(([h,bs])=>bs.forEach(b=>{const sp=b.indexOf(' ');corpus.push({t:`${r[0]} · ${h}`,sec:r[3],x:b,fp:`At ${r[0]}, I ${verbFix(b.slice(0,sp))}${b.slice(sp)}`});}));});
 groups.forEach(g=>corpus.push({t:`Skills · ${g[0]}`,sec:'skills',x:`${g[0]}: ${g[2].join(', ')}`,fp:`My ${g[0].toLowerCase()} experience includes ${g[2].join(', ')}.`}));
-projects.forEach(p=>corpus.push({t:`Project · ${p.name}`,sec:'projects',x:`${p.name} ${p.kind||''} ${p.status||''} ${p.desc||''} ${(p.stack||[]).join(' ')}`,fp:`${p.name} (${p.status||'project'}): ${p.desc||''}${(p.stack||[]).length?' Built with '+p.stack.join(', ')+'.':''}`}));
+projects.forEach(p=>corpus.push({t:`Project · ${p.name}`,sec:'projects',x:`${p.name} ${p.kind||''} ${p.status||''} ${p.desc||''} ${p.what||''} ${p.problem||''} ${p.helps||''}`,fp:`${p.name} (${p.status||'project'}): ${p.desc||''}${(p.stack||[]).length?' Built with '+p.stack.join(', ')+'.':''}`}));
 corpus.push({t:'Education',sec:'contact',x:'education master information technology governors state university bachelor engineering electrical electronics osmania university',fp:`I hold a Master of Information Technology from Governors State University in Illinois and a Bachelor of Engineering in Electrical and Electronics from Osmania University in Hyderabad.`});
 corpus.push({t:'Certifications',sec:'contact',x:'certification microsoft certified copilot microsoft 365 specialist ai ml foundations prompt engineering',fp:`I'm a Microsoft Certified Copilot for Microsoft 365 Specialist, and I hold certifications in AI/ML Foundations and Prompt Engineering.`});
 const STOP=new Set('a an the and or of to in on for with is are was were be been his he him her she they their it its this that these those what which who whom how does did do has have had at by from as about any can could would should will i you me my your yours tell give show list please much many some there also where when why whats which work worked working experience experienced know knowledge used use using familiar hands on ever done doing'.split(' '));
@@ -773,14 +828,16 @@ const findUnknown=q=>{const lq=' '+q.toLowerCase()+' ';
  return null;};
 const scoreIntent=(it,q)=>{const lq=q.toLowerCase(),qt=new Set(toks(q));let s=0;for(const k of it.k){if(k.includes(' ')||k.length>6||/[^a-z]/.test(k)){const re=new RegExp('(^|[^a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')+(k.includes(' ')?'(?![a-z])':''));if(re.test(lq))s+=k.includes(' ')?2.2:1.6;}else if(qt.has(stem(k))||[...qt].some(t=>t.startsWith(k)&&k.length>=4))s+=1.2;}return s;};
 const projAnswer=()=>{const live=projects.filter(p=>/live/i.test(p.status||''));
- return `Here are the projects on my site. ${projects.map(p=>`${p.name} (${p.status||'project'}): ${p.desc||''}`).join(' ')}${live.length?` You can try ${live.map(p=>p.name).join(' and ')} live from the Projects section.`:''}`;};
+ return `Here are the projects on my site. ${projects.map(p=>`${p.name} (${p.status||'project'}): ${p.desc||''}`).join(' ')} Ask me about any one of them to hear what problem it solves and how it helps.${live.length?` You can try ${live.map(p=>p.name).join(' and ')} live from the Projects section.`:''}`;};
 const answerFor=q=>{const lq=q.toLowerCase().trim();const qt=toks(q);
  const unk=findUnknown(q);
- const pj=projects.find(p=>lq.includes(String(p.name||'').toLowerCase())||(p.id&&lq.includes(p.id.replace(/-/g,' '))));
+ const pj=projects.find(p=>{const n=String(p.name||'').toLowerCase(),k=String(p.id||'').split('-')[0];return lq.includes(n)||(p.id&&lq.includes(p.id.replace(/-/g,' ')))||(k.length>=7&&!['enterprise','compliance'].includes(k)&&lq.includes(k));});
  const ranked=intents.map(it=>({it,s:scoreIntent(it,q)})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s);
  if(ranked.length&&ranked[0].it.id==='hello'&&qt.length>2)ranked.shift();
  if(unk){let a=unkAnswer(unk[0],unk[1]);const other=ranked.find(r=>r.s>=1.2&&!['hello','contact','about'].includes(r.it.id));if(other&&other.it.a)a=other.it.a+'\n\n'+a;return{a,secs:other?other.it.secs:['skills','contact'],mode:'not in my experience'};}
- if(pj){const links=(pj.links||[]).filter(l=>/^https:/.test(l.url||''));return{a:`${pj.name} is ${/team/i.test(pj.kind||'')?'a team project I work on':'one of my projects'} (${pj.status||'in progress'}). ${pj.desc||''}${(pj.stack||[]).length?' I built it with '+pj.stack.join(', ')+'.':''}${links.length?' Links: '+links.map(l=>l.label+' at '+l.url).join(' and ')+'.':''}`,secs:['projects'],mode:'curated answer'};}
+ if(pj){const links=(pj.links||[]).filter(l=>/^https:/.test(l.url||''));const own=/team/i.test(pj.kind||'')?'a team project I work on':'one of my projects';
+  const body=hasInfo(pj)?`${pj.name} is ${own}: ${pj.what.charAt(0).toLowerCase()+pj.what.slice(1)}\n\nThe problem it solves: ${pj.problem}\n\nHow it helps: ${pj.helps}`:`${pj.name} is ${own} (${pj.status||'in progress'}). ${pj.desc||''}`;
+  return{a:body+(links.length?`\n\nYou can see it here: ${links.map(l=>l.label+' at '+l.url).join(' and ')}.`:''),secs:['projects'],mode:'curated answer',pi:projects.indexOf(pj)};}
  if(ranked.length&&ranked[0].s>=1.2){const top=ranked[0].it;let a=top.id==='projects'?projAnswer():top.a;let secs=[...top.secs];
   const second=ranked[1];if(second&&second.s>=2.2&&second.it.a&&!['hello','about','contact'].includes(second.it.id)&&second.it.id!==top.id){a+='\n\n'+second.it.a;secs=[...new Set([...secs,...second.it.secs])];}
   return{a,secs,mode:'curated answer'};}
@@ -791,19 +848,19 @@ const answerFor=q=>{const lq=q.toLowerCase().trim();const qt=toks(q);
 const msgs=$('#msgs'),askBtn=$('#askBtn'),qIn=$('#q');let busy=false;
 const addMsg=(cls,html)=>{const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;};
 const fmt=t=>esc(t).replace(/\n{2,}/g,'<br><br>');
-msgs.addEventListener('click',e=>{const b=e.target.closest('.srcs button[data-sec]');if(b){scrollToId(b.dataset.sec,true);return;}const c=e.target.closest('.srcs button.cm');if(c)copyMail(c);});
+msgs.addEventListener('click',e=>{const po=e.target.closest('.srcs button.pd-open');if(po){openProject(+po.dataset.pi);return;}const b=e.target.closest('.srcs button[data-sec]');if(b){scrollToId(b.dataset.sec,true);return;}const c=e.target.closest('.srcs button.cm');if(c)copyMail(c);});
 const ask=q=>{q=q.trim().slice(0,400);if(!q||busy)return;busy=true;askBtn.disabled=true;addMsg('u',esc(q));if(world)world.query();
  const t0=performance.now();const r=answerFor(q);const ms=(performance.now()-t0).toFixed(1);
  const box=addMsg('a','<div class="ans typing"></div>');const ans=box.querySelector('.ans');
  const done=()=>{ans.classList.remove('typing');ans.innerHTML=fmt(r.a);
-  const chips=r.secs.filter(s=>secLabel[s]).map(s=>`<button type="button" data-sec="${s}">${esc(secLabel[s])}</button>`).join('');
+  const chips=(r.pi!=null&&r.pi>=0&&hasInfo(projects[r.pi])?`<button type="button" class="pd-open" data-pi="${r.pi}">Open project details</button>`:'')+r.secs.filter(s=>secLabel[s]).map(s=>`<button type="button" data-sec="${s}">${esc(secLabel[s])}</button>`).join('');
   box.insertAdjacentHTML('beforeend',`<div class="srcs">${chips}${r.a.includes(MAIL)?'<button type="button" class="cm">Copy my email</button>':''}</div><span class="trace">${esc(r.mode)} · ${ms} ms · answered in your browser</span>`);
   msgs.scrollTop=msgs.scrollHeight;busy=false;askBtn.disabled=false;};
  if(reduce){done();return;}
  const words=r.a.split(/(\s+)/);let k=0;const step=Math.max(1,Math.ceil(words.length/70));
  const tick=()=>{k+=step;ans.innerHTML=fmt(words.slice(0,k).join(''));msgs.scrollTop=msgs.scrollHeight;if(k<words.length)setTimeout(tick,16);else done();};setTimeout(tick,220);};
 addMsg('a',`Hi, I'm Bhavani. Ask me anything about my experience, skills, projects or education, and I'll answer from my résumé.<span class="trace">${intents.length} answers · ${docs.length} résumé passages · ready</span>`);
-const sugg=['What fraud models did you build at HSBC?','Tell me about your agent work','Do you have Databricks experience?','Have you led or mentored people?','Which clouds have you deployed on?','How can I contact you?'];
+const sugg=['What fraud models did you build at HSBC?','Tell me about your agent work','Do you have Databricks experience?','Have you led or mentored people?','Which clouds have you deployed on?','What problem does InsurePilot AI solve?','How can I contact you?'];
 $('#sugg').innerHTML=sugg.map(s=>`<button type="button">${esc(s)}</button>`).join('');
 $('#sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent);});
 $('#askf').addEventListener('submit',e=>{e.preventDefault();const v=qIn.value;qIn.value='';ask(v);});
@@ -829,7 +886,7 @@ pd.addEventListener('cancel',e=>{e.preventDefault();closeDlg(pd,$('#me'));});
 /* ================= search palette ================= */
 const idx=[];
 jobs.forEach((j,i)=>j.b.forEach(b=>idx.push({t:b.length>78?b.slice(0,76).replace(/\s+\S*$/,'')+'…':b,s:jobMeta[i][0],id:jobMeta[i][1],x:(b+' '+j.t.join(' ')+' '+jobMeta[i][0]).toLowerCase()})));
-projects.forEach(p=>idx.push({t:p.name,s:'Project · '+(p.kind||''),id:'projects',x:[p.name,p.kind,p.desc,(p.stack||[]).join(' '),p.status].join(' ').toLowerCase()}));
+projects.forEach((p,pi)=>idx.push({t:p.name,s:'Project · '+(p.kind||''),id:'projects',pi,x:[p.name,p.kind,p.desc,p.what,p.problem,p.helps,(p.stack||[]).join(' '),p.status].join(' ').toLowerCase()}));
 groups.forEach(g=>idx.push({t:g[0],s:'Skill region · '+g[2].slice(0,4).join(', '),id:'skills',cat:g[1],x:(g[0]+' '+g[2].join(' ')).toLowerCase()}));
 method.forEach(m=>idx.push({t:m[0]+' gate',s:'Approach',id:'approach',x:(m[0]+' '+m[1]).toLowerCase()}));
 idx.push({t:'Education and certifications',s:'Contact',id:'contact',x:'education master degree governors state osmania certification microsoft copilot prompt engineering'});
@@ -843,7 +900,7 @@ const drawRes=()=>{sItems=search(sIn.value);sSel=Math.min(sSel,Math.max(0,sItems
  sRes.innerHTML=sItems.length?sItems.map((e,i)=>`<li><button type="button" role="option" data-i="${i}" aria-selected="${i===sSel}"><span class="sc">${e.sim?e.sim.toFixed(2):'·'}</span><span><b>${esc(e.t)}</b><small>${esc(e.s)}</small></span></button></li>`).join(''):`<li><button type="button" disabled><span class="sc">0.00</span><span><b>No close match</b><small>Try rag, agents, azure, evaluation or fraud</small></span></button></li>`;
  $('#sFoot').textContent=sItems.length&&sItems[0].sim?`Top ${sItems.length} by similarity · ↑ ↓ to move · Enter to fly there`:'Type to search my experience · Esc to close';};
 const pick=i=>{const e=sItems[i];if(!e)return;if(e.q){sIn.value=e.q;sSel=0;drawRes();sIn.focus();return;}
- closeDlg(sp);if(e.cat){cur=e.cat;drawSkills();}setTimeout(()=>scrollToId(e.id,true),60);};
+ closeDlg(sp);if(e.cat){cur=e.cat;drawSkills();}setTimeout(()=>scrollToId(e.id,true),60);if(e.pi!=null&&hasInfo(projects[e.pi]))setTimeout(()=>openProject(e.pi),reduce?80:1100);};
 const openSearch=()=>{openDlg(sp,sIn);sIn.select();sSel=0;drawRes();};
 $('#sOpen').addEventListener('click',openSearch);
 $('#sClose').addEventListener('click',()=>closeDlg(sp,$('#sOpen')));
