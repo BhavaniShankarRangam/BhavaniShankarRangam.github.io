@@ -319,8 +319,8 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
 <section class="st hero" id="top" data-st="0"><div class="wrap"><div class="card bare">
   <div class="k">Senior AI/ML Engineer · Chicago, Illinois</div>
   <h1>Bhavani Shankar Rangam</h1>
-  <div class="role">Generative AI, agentic systems and LLM orchestration for regulated enterprises</div>
-  <p class="lead">AI/ML Engineer with 6+ years of experience designing, building and running production AI for large regulated enterprises in insurance, compliance and banking. I specialize in enterprise-scale multi-agent systems, secure retrieval over company knowledge, and the evaluation, observability and CI/CD that keep AI reliable in production. That work rests on a strong foundation in classical machine learning, NLP and MLOps across Azure and AWS.</p>
+  <div class="role">Building Claude-powered agents, RAG and LLM systems for regulated enterprises</div>
+  <p class="lead">AI/ML Engineer with 6+ years of experience designing, building and running production AI for large regulated enterprises in insurance, compliance and banking. Right now I build AI agents with Anthropic Claude, AWS Bedrock and LangGraph at New York Life. I specialize in enterprise-scale multi-agent systems, secure retrieval over company knowledge, and the evaluation, observability and CI/CD that keep AI reliable in production. That work rests on a strong foundation in classical machine learning, NLP and MLOps across Azure and AWS.</p>
   <div class="cta"><a class="btn main" href="#hsbc">Travel through my work</a><a class="btn" href="#contact">Contact</a></div>
   <div class="metrics">
     <div class="metric"><strong data-n="6" data-suf="+">6+</strong><span>Years in ML and GenAI</span></div>
@@ -340,7 +340,7 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
 <section class="st" id="approach" data-st="1"><div class="wrap"><div class="card rv">
   <div class="k">Profile</div>
   <h2 class="dec">Summary and approach</h2>
-  <p class="lead">AI/ML Engineer with 6+ years of hands-on experience building machine learning systems, retrieval-augmented generation pipelines and multi-agent AI workflows. I started in classical ML (classification, anomaly detection and NLP) and moved into LLM systems as the tooling matured. Today I build production agentic systems with LangChain and LangGraph, connect them to enterprise data such as SharePoint and Teams through Microsoft Graph, and ship them through FastAPI on Azure Container Apps and AWS. Every pipeline ships with RAGAS evaluation, pytest coverage and GitHub Actions CI/CD before it touches production.</p>
+  <p class="lead">AI/ML Engineer with 6+ years of hands-on experience building machine learning systems, retrieval-augmented generation pipelines and multi-agent AI workflows. I started in classical ML (classification, anomaly detection and NLP) and moved into LLM systems as the tooling matured. Today I build production agentic systems with Anthropic Claude, LangChain and LangGraph, connect them to enterprise data such as SharePoint and Teams through Microsoft Graph, and ship them through FastAPI on Azure Container Apps and AWS. Every pipeline ships with RAGAS evaluation, pytest coverage and GitHub Actions CI/CD before it touches production.</p>
   <div class="comp"><div class="ctitle">Core competencies</div><div class="chips" id="comp"></div></div>
   <div class="ctitle" style="margin-top:18px">How I ship a system</div>
   <div class="method" id="method"></div>
@@ -366,7 +366,7 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
   <div class="k">Experience · 2024–Present · Chapter 3 of 3</div>
   <h2 class="dec">Senior AI/ML Engineer</h2>
   <div class="org">New York Life Insurance</div><div class="when">July 2024 – Present · Chicago, Illinois</div>
-  <div class="wins"><div class="win"><strong>Multi-agent</strong><span>Supervisor–worker graphs with checkpoints</span></div><div class="win"><strong>4 gates</strong><span>Quality metrics every PR must pass</span></div><div class="win"><strong>Team lead</strong><span>Code reviews and stakeholder design</span></div></div>
+  <div class="wins"><div class="win"><strong>Claude</strong><span>Agents with tool calling, through AWS Bedrock and LangGraph</span></div><div class="win"><strong>4 gates</strong><span>Quality metrics every PR must pass</span></div><div class="win"><strong>Team lead</strong><span>Code reviews and stakeholder design</span></div></div>
   <ul data-job="0"></ul><div class="tags" data-tags="0"></div>
 </div></div></section>
 
@@ -476,7 +476,7 @@ footer a{color:var(--mute);min-height:44px;display:inline-flex;align-items:cente
    }
   ],
   "source": "resume",
-  "what": "An internal AI assistant for New York Life employees. It answers questions about policy documents and pulls the right information from SharePoint, Outlook and Teams.",
+  "what": "An internal AI assistant for New York Life employees, built with Anthropic Claude through AWS Bedrock and LangGraph. It answers questions about policy documents and pulls the right information from SharePoint, Outlook and Teams.",
   "problem": "Policy knowledge is spread across long documents and many Microsoft 365 locations, so finding a reliable answer takes time. Any AI tool also has to respect exactly who is allowed to see what.",
   "helps": "Employees ask in plain language and get answers drawn only from documents they're allowed to access. Every release is checked for accuracy before it goes live, so people can trust the answers."
  },
@@ -608,65 +608,65 @@ const method=[
  ['Chunking','Fixed, sentence and semantic strategies, chosen by measured recall.'],
  ['Embedding','Azure OpenAI and HuggingFace models, refreshed incrementally each night.'],
  ['Retrieval','Hybrid BM25 and vector search, re-ranking and permission-aware filters.'],
- ['Orchestration','LangGraph supervisor and worker agents with checkpointed state.'],
+ ['Orchestration','LangGraph supervisor and worker agents running on Claude and Azure OpenAI, with checkpointed state.'],
  ['Evaluation','RAGAS, LangSmith and MLflow quality gates on every pull request.'],
  ['Delivery','FastAPI in Docker, shipped to Azure and AWS through GitHub Actions.']];
 const jobs=[
  {g:[['Agents and Claude integration',[
-   `Built a Claude-powered AI assistant that lets employees find policy information in one place instead of searching hundreds of documents and separate applications; worked end to end, from stakeholder requirements and working prototypes to production support.`,
-   `Engineered the assistant's multi-agent LangGraph workflow, in which a supervisor agent interprets each request and delegates document retrieval, internal API calls, and response writing to specialized agents.`,
-   `Integrated Anthropic Claude through AWS Bedrock, implementing tool calling and tuning prompts for insurance terminology so agents return relevant answers grounded in policy documents.`,
-   `Kept agents running during Azure service incidents by designing a common model adapter that switches between Claude and Azure OpenAI with no changes to existing workflows.`,
-   `Designed PostgreSQL-backed LangGraph checkpointing that carries conversation context across sessions and resumes from the point of failure, so one failed step never restarts the whole pipeline.`]],
+   `Built an internal AI assistant with Claude that employees use to find policy answers in one place. Before this, they had to dig through hundreds of documents and several applications. I worked on it end to end, from first stakeholder conversations to production.`,
+   `Used LangGraph to build the agent workflow. A supervisor agent works out what the employee is asking, then hands the work to agents that find documents, call internal APIs, or write the final answer.`,
+   `Brought Claude into those agents through AWS Bedrock. I set up tool calling so Claude could look things up itself, and kept refining the prompts until it handled insurance terms properly.`,
+   `Wrote one model adapter for both Claude and Azure OpenAI, so we could switch models without touching the workflows. When Azure had service incidents, the agents kept running.`,
+   `Gave the agents memory with LangGraph checkpoints in PostgreSQL. Conversations carry over between sessions, and a failed step picks up where it stopped instead of starting over.`]],
   ['Retrieval and enterprise data',[
-   `Built the RAG platform on Azure AI Search and pgvector from the ground up, improving retrieval accuracy through chunking experiments on long policy documents, BM25 hybrid search, semantic reranking, and metadata filters.`,
-   `Prevented cross-user data leakage by connecting SharePoint, Outlook, and Teams through Microsoft Graph, enforcing Entra ID OAuth2 on every request, and trimming results to each employee's permissions before anything reaches the model.`]],
+   `Built the document search from the ground up with Azure AI Search and pgvector. I tested different ways of splitting long policy documents, then combined keyword (BM25) and semantic search with reranking to pull up the right passages.`,
+   `Connected the assistant to SharePoint, Outlook, and Teams using Microsoft Graph and Entra ID. Results are trimmed to what each employee is allowed to see before Claude ever reads them, so nothing leaks between users.`]],
   ['Quality, evaluation and safety',[
-   `Made answer quality a release gate: every PR must clear RAGAS and LangSmith thresholds for faithfulness, groundedness, context precision, and recall, with weak Claude responses traced to retrieval, prompts, or the model and corrected at the source.`,
-   `Hardened production with output schema validation, retry logic, and sensitive-topic guardrails, and gave on-call engineers Honeycomb tracing that leads from a bad answer to the exact retrieval and model call.`]],
+   `Used RAGAS and LangSmith to check whether Claude's answers were accurate and backed by the actual policy documents. When an answer was weak, I traced it to the search, the prompt, or the model and fixed it there. No PR merges without passing these checks.`,
+   `Added output validation, retries, and guardrails for sensitive topics, plus Honeycomb tracing so whoever is on call can follow a bad answer back to the exact search and model call behind it.`]],
   ['Platform and delivery',[
-   `Delivered the assistant as streaming, autoscaling FastAPI services (AsyncIO, Pydantic v2) in Docker on Azure Container Apps, secured behind Azure API Management.`,
-   `Replaced manual deployments with a GitHub Actions pipeline covering tests, RAG evaluation, Docker builds, and release, with CodeQL, secret scanning, and Dependabot catching security issues before merge.`]],
+   `Built the backend in async FastAPI (AsyncIO, Pydantic v2) with streaming responses, and ran it in Docker on Azure Container Apps with autoscaling, behind Azure API Management.`,
+   `Replaced manual deployments with GitHub Actions, so every push runs the tests, the RAG evaluation, and the Docker build before release. CodeQL, secret scanning, and Dependabot catch security problems before merge.`]],
   ['Leadership and tooling',[
-   `Led peer code reviews covering auth flows, input validation, and agent graph correctness, and built a shared prompt registry that lets engineers version, roll back, and A/B test production prompts without a code deploy.`]]],
+   `Led code reviews for the AI team and built a shared prompt registry, so engineers can update, roll back, or A/B test a prompt in production without a code deploy.`]]],
   t:['Anthropic Claude','LangGraph','LangChain','Azure OpenAI','AWS Bedrock','Azure AI Search','pgvector','Microsoft Graph','Entra ID','FastAPI','Azure Container Apps','GitHub Actions','RAGAS','LangSmith','MLflow','Honeycomb']},
  {g:[['Retrieval pipelines',[
-   `Launched the company's first LLM-backed RAG pipeline, indexing 40,000+ compliance and financial documents with LangChain, FAISS, and OpenAI GPT to replace a keyword search tool that support teams had complained about for years.`,
-   `Cut irrelevant retrieved chunks by 38% by benchmarking fixed-size, sentence-boundary, and semantic chunking across 12 document types and measuring recall on a held-out test set.`,
-   `Migrated the vector store from FAISS to Pinecone with zero downtime as volume outgrew memory, running both indexes in parallel, validating recall parity, and cutting traffic over with a single config change.`,
-   `Kept the vector index current without wasted compute by designing a nightly refresh that uses hash-based change detection to re-embed only modified documents.`,
-   `Removed all manual steps from document ingestion with a Python and AWS S3 pipeline that detects new uploads, runs chunking and embedding, and updates the vector index automatically.`]],
+   `Built the company's first LLM search tool with LangChain, FAISS, and OpenAI GPT, covering 40,000+ compliance and financial documents. It replaced a keyword search that support teams had complained about for years.`,
+   `Cut irrelevant search results by 38%. I compared fixed-size, sentence-based, and semantic chunking across 12 document types and measured each one on a held-out test set before choosing.`,
+   `Moved the vector store from FAISS to Pinecone with zero downtime once the data outgrew memory. I ran both side by side until the results matched, then switched traffic with one config change.`,
+   `Wrote a nightly job that keeps the search index fresh. It uses hashes to spot which documents changed and re-embeds only those, so we didn't pay to process everything again.`,
+   `Built the document intake pipeline with Python and AWS S3. A new upload gets chunked, embedded, and indexed on its own, with no manual steps.`]],
   ['Agents and APIs',[
-   `Built multi-step LangGraph agents that call databases and REST APIs, maintain state across turns, and escalate to a human whenever confidence falls below a defined threshold.`,
-   `Extended RAG capabilities to three internal portals through versioned FastAPI endpoints with OpenAPI specs and JWT authentication tied to the company's identity provider.`]],
+   `Built LangGraph agents that query databases, call REST APIs, and remember the conversation. When confidence is low, they pass the case to a person instead of guessing.`,
+   `Opened the RAG pipelines to three internal portals through versioned FastAPI endpoints, with OpenAPI specs and JWT login tied to the company's identity provider.`]],
   ['Quality and evaluation',[
-   `Established the quality benchmark for every pipeline change by partnering with compliance and legal experts to define good retrieval and build a golden test set of 200 question-answer pairs.`,
-   `Automated pre-release quality checks by scoring relevance, groundedness, and answer completeness for every release, giving the team a clear Confluence report to review before signoff.`]],
+   `Sat down with compliance and legal experts to agree on what a good answer looks like, then turned that into a 200-question test set we used to judge every pipeline change.`,
+   `Automated the quality checks before each release, scoring answers for relevance, groundedness, and completeness and posting the results to Confluence for team signoff.`]],
   ['Team and operations',[
-   `Equipped on-call engineers to resolve RAG issues without the original developers by writing runbooks for index rebuilds, common failure modes, LangSmith trace analysis, and prompt rollback.`,
-   `Mentored two junior developers in Python, LangChain, and LangGraph debugging; one went on to take over maintenance of the compliance chatbot.`]]],
+   `Wrote runbooks for index rebuilds, common failures, LangSmith traces, and prompt rollbacks, so on-call engineers could fix issues without calling the original developers.`,
+   `Mentored two junior developers in Python, LangChain, and debugging LangGraph runs. One of them went on to take over the compliance chatbot.`]]],
   t:['LangChain','LangGraph','OpenAI','FAISS','Pinecone','FastAPI','JWT','AWS S3','Python','LangSmith','Confluence']},
  {g:[['Machine learning models',[
-   `Built fraud and anti-money laundering detection models in Python (scikit-learn, XGBoost, Isolation Forest) that scored transaction and customer data nightly and flagged accounts for analyst review.`,
-   `Significantly reduced missed fraud cases against the baseline model, the compliance team's primary concern, by correcting class imbalance with SMOTE and tuning decision thresholds.`,
-   `Replaced manual data extraction by compliance analysts with spaCy and HuggingFace BERT pipelines for document classification and named entity recognition, pulling party names, dates, amounts, and jurisdictions from unstructured regulatory documents.`,
-   `Developed a K-Means customer segmentation model adopted by two functions: marketing to tailor outreach campaigns and risk to apply differentiated monitoring thresholds.`]],
+   `Built fraud and anti-money laundering models in Python with scikit-learn, XGBoost, and Isolation Forest. They ran overnight on transaction and customer data and had flagged accounts ready for analysts to review.`,
+   `Worked on the compliance team's biggest worry, missed fraud. I used SMOTE to balance the training data and tuned the thresholds, which brought false negatives down significantly from the baseline.`,
+   `Used spaCy and HuggingFace BERT to classify regulatory documents and pull out names, dates, amounts, and jurisdictions (NER). Analysts had been doing this by hand.`,
+   `Built a customer segmentation model with K-Means that two teams put to use: marketing for outreach campaigns and risk for setting monitoring thresholds.`]],
   ['Data engineering',[
-   `Engineered the ETL pipelines feeding the ML models, transforming raw Oracle and SQL Server data into validated, model-ready tables with lag features, rolling aggregates, and one-hot encoding.`,
-   `Stopped bad data before it reached batch jobs by working with data engineers to automate row-count, null-percentage, and distribution-drift checks at pipeline entry points.`]],
+   `Built the ETL pipelines behind the models, taking raw data from Oracle and SQL Server and turning it into clean, validated tables with lag features, rolling aggregates, and one-hot encoding.`,
+   `Set up automatic data checks with the data engineers for row counts, null values, and distribution drift, so bad data was caught before a batch job ran.`]],
   ['MLOps and delivery',[
-   `Deployed model inference as Dockerized FastAPI services on Kubernetes, logging every prediction, input feature, and confidence score to PostgreSQL for a complete monitoring and audit trail.`,
-   `Made model selection faster and reproducible by introducing MLflow tracking of hyperparameters, metrics, and artifacts, letting the team compare 20 runs side by side instead of digging through notebooks.`,
-   `Set the evaluation standard for the risk governance committee: authored a report template covering cross-validation, Precision/Recall/F1, ROC-AUC, and confusion matrices that became mandatory for all model submissions.`]],
+   `Put the models into production as FastAPI services in Docker on Kubernetes, and logged every prediction, input, and confidence score to PostgreSQL so auditors could trace any decision.`,
+   `Set up MLflow to track every training run, so the team could compare 20 runs side by side instead of digging through notebooks.`,
+   `Wrote the model evaluation template (cross-validation, Precision/Recall/F1, ROC-AUC, confusion matrices) that the risk governance committee made mandatory for every model.`]],
   ['Reporting and governance',[
-   `Retired a weekly Excel report that took the operations team half a day to produce by building Power BI dashboards tracking prediction distributions, anomaly trends, false positive rates, and daily flagged-account volumes.`,
-   `Supported legal and regulatory deployment approval for every production model by preparing audit packages covering data lineage, model cards, API specs, and evaluation results.`,
-   `Aligned model inputs, outputs, and thresholds with HSBC regulatory requirements ahead of production sign-off through design reviews with auditors, legal analysts, data engineers, and global risk teams.`]]],
+   `Built Power BI dashboards for the risk and operations teams showing score trends, false positives, and daily flagged accounts. They replaced a weekly Excel report that took half a day to put together.`,
+   `Prepared the audit package for each production model, covering data lineage, model cards, API specs, and test results, which legal and regulatory teams reviewed before approval.`,
+   `Joined design reviews with auditors, legal analysts, data engineers, and global risk teams to make sure each model met HSBC's regulatory requirements before signoff.`]]],
   t:['Python','scikit-learn','XGBoost','Isolation Forest','K-Means','SMOTE','spaCy','BERT','Oracle','SQL Server','FastAPI','Docker','Kubernetes','PostgreSQL','MLflow','Power BI']}];
 jobs.forEach(j=>j.b=j.g.flatMap(x=>x[1]));
 const jobMeta=[['New York Life','nyl'],['Techsters','techsters'],['HSBC','hsbc']];
 const groups=[
- ['LLMs and generative AI','llm',['Azure OpenAI (GPT-4, GPT-4o)','Anthropic Claude','AWS Bedrock','Google Gemini / Vertex AI','OpenAI API','HuggingFace Transformers']],
+ ['LLMs and generative AI','llm',['Anthropic Claude','AWS Bedrock','Azure OpenAI (GPT-4, GPT-4o)','Google Gemini / Vertex AI','OpenAI API','HuggingFace Transformers']],
  ['Agent frameworks','llm',['LangChain','LangGraph','DeepAgents','ReAct','Supervisor–worker and planner–executor','Function calling','Model Context Protocol','Checkpointing and memory','Copilot Studio']],
  ['Retrieval and vector search','rag',['Azure AI Search','pgvector','Pinecone','ChromaDB','FAISS','Hybrid retrieval','Re-ranking','Metadata filtering','Chunking strategy']],
  ['Evaluation and quality','rag',['RAGAS','LangSmith','MLflow','Faithfulness and groundedness','Context precision and recall','Regression question sets','Prompt versioning','pytest']],
@@ -696,7 +696,7 @@ const logoColors={policy:'#7fd0d5',docs:'#d9b25f',shield:'#8ec5ff',match:'#a99cf
 const logoSvg=k=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LOGOS[k]||LOGOS.spark}</svg>`;
 const safeUrl=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^#[a-z0-9-]+$/i.test(u))?u:null;
 const chapters=[
- {b:'Agents',t:'Enterprise multi-agent systems',d:`A supervisor agent plans each internal request and hands the work to specialist agents for document lookup, downstream system calls and answer synthesis. State is checkpointed, so a failed step resumes without restarting the run.`,s:'LangGraph · Microsoft Graph · checkpointing · human-in-the-loop'},
+ {b:'Agents',t:'Enterprise multi-agent systems',d:`Built with Anthropic Claude: a supervisor agent works out each request and hands the work to specialist agents that find documents, call internal APIs and write the answer. State is checkpointed, so a failed step resumes without restarting the run.`,s:'Anthropic Claude · AWS Bedrock · LangGraph · Microsoft Graph'},
  {b:'Retrieval',t:'Retrieval and evaluation',d:`Hybrid search over enterprise documents, scoped to each user's permissions, with every release scored for faithfulness, groundedness, precision and recall.`,s:'Azure AI Search · pgvector · RAGAS · LangSmith'},
  {b:'Classical ML',t:'Machine learning and NLP',d:`Before LLMs: fraud and anti-money-laundering models, customer segmentation and BERT entity extraction at HSBC, measured with precision, recall and ROC-AUC.`,s:'XGBoost · Isolation Forest · K-Means · spaCy · BERT'},
  {b:'Cloud',t:'Cloud delivery and DevSecOps',d:`Async FastAPI services in containers on Azure and AWS, shipped through GitHub Actions with CodeQL, secret scanning, Dependabot and Honeycomb tracing.`,s:'Docker · Kubernetes · Azure Container Apps · AWS'}];
@@ -705,14 +705,14 @@ const stations=[
  ['approach','Profile','Summary','› loading profile and method'],
  ['hsbc','HSBC','2020–2021','› scoring transactions for anomalies'],
  ['techsters','Techsters','2021–2023','› embedding 40,000+ documents into clusters'],
- ['nyl','New York Life','2024–now','› supervisor routing work to specialist agents'],
+ ['nyl','New York Life','2024–now','› Claude agents finding policy answers'],
  ['projects','Projects','Builds',`› ${projects.length} builds in orbit`],
  ['skills','Skill galaxy','Expertise',`› four regions, ${groups.length} groups`],
  ['ask','Retrieval','Ask','› awaiting a query'],
  ['contact','Contact','Chicago','› open to new roles']];
 
 /* ================= render content ================= */
-$('#comp').innerHTML=['Agentic AI and multi-agent systems','RAG pipeline design','LLM evaluation and QA','Vector search and embeddings','Azure and AWS cloud','Python and FastAPI','DevSecOps and CI/CD','NLP and classical ML','Microsoft 365 and Graph APIs'].map(x=>`<span>${x}</span>`).join('');
+$('#comp').innerHTML=['Anthropic Claude and AWS Bedrock','Agentic AI and multi-agent systems','RAG pipeline design','LLM evaluation and QA','Vector search and embeddings','Azure and AWS cloud','Python and FastAPI','DevSecOps and CI/CD','NLP and classical ML','Microsoft 365 and Graph APIs'].map(x=>`<span>${x}</span>`).join('');
 $('#method').innerHTML=method.map(([t,d])=>`<div class="mstep"><h3>${t}</h3><p>${d}</p></div>`).join('');
 jobs.forEach((j,i)=>{$(`[data-job="${i}"]`).outerHTML=`<div class="jg" data-job="${i}">${j.g.map(([h,bs])=>`<h4>${esc(h)}</h4><ul>${bs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`;$(`[data-tags="${i}"]`).innerHTML=j.t.map(x=>`<span>${esc(x)}</span>`).join('');});
 const hasInfo=p=>p.what&&p.problem&&p.helps;
@@ -772,7 +772,7 @@ const knownText=(corpus.map(c=>c.x+' '+c.t).join(' ')+' '+$$('main').map(m=>m.te
 /* curated answers, in my own words */
 const I=[
  ['hello',['hi','hello','hey','good morning','good afternoon','good evening'],`Hi, I'm Bhavani. Ask me anything about my experience, skills, projects or education, and I'll answer from my résumé.`,[]],
- ['about',['about yourself','about you','who are you','introduce','introduction','summary','background','overview','profile','tell me about him','tell me about bhavani','about bhavani'],`I'm an AI/ML Engineer with 6+ years of experience designing, building and running production AI for large regulated enterprises in insurance, compliance and banking. Today I build enterprise multi-agent systems with LangChain and LangGraph, connect them securely to company data through Microsoft Graph, and ship them with FastAPI on Azure and AWS. Every system I ship has evaluation, tests and CI/CD in place before it reaches production. Before LLMs, I built fraud, anti-money-laundering and NLP models at HSBC, which gives me a solid classical ML and MLOps foundation.`,['top','approach']],
+ ['about',['about yourself','about you','who are you','introduce','introduction','summary','background','overview','profile','tell me about him','tell me about bhavani','about bhavani'],`I'm an AI/ML Engineer with 6+ years of experience designing, building and running production AI for large regulated enterprises in insurance, compliance and banking. Today I build enterprise multi-agent systems with Anthropic Claude, LangChain and LangGraph, connect them securely to company data through Microsoft Graph, and ship them with FastAPI on Azure and AWS. Every system I ship has evaluation, tests and CI/CD in place before it reaches production. Before LLMs, I built fraud, anti-money-laundering and NLP models at HSBC, which gives me a solid classical ML and MLOps foundation.`,['top','approach']],
  ['years',['how many years','years of experience','how long','experience level','seniority','senior','total experience'],`I have 6+ years of experience: machine learning at HSBC (Aug 2020 – Oct 2021), LLM and automation work at Techsters (Nov 2021 – Dec 2023), and since July 2024 I've been a Senior AI/ML Engineer at New York Life in Chicago.`,['hsbc','techsters','nyl']],
  ['nyl',['new york life','nyl','current role','currently','current job','right now','present role','current company','what do you do'],`I've been a Senior AI/ML Engineer at New York Life since July 2024. I built a Claude-powered assistant that helps employees find policy information without searching hundreds of documents. It runs on a multi-agent LangGraph workflow in which a supervisor agent interprets each request and routes the work to specialist agents, using Claude through AWS Bedrock alongside Azure OpenAI. I built the retrieval layer on Azure AI Search and pgvector and connected our policy assistant to SharePoint, Outlook and Teams through Microsoft Graph, with every result trimmed to each user's permissions. I also run the quality side: RAGAS and LangSmith gates on every pull request, Honeycomb tracing, guardrails, a shared prompt registry for our internal LLM platform, GitHub Actions deployment to Azure Container Apps, and a model adapter that switches between Claude and Azure OpenAI. I lead code reviews for the AI team and work directly with business stakeholders.`,['nyl']],
  ['techsters',['techsters'],`At Techsters (2021–2023) I built the company's first LLM-backed retrieval system over 40,000+ compliance and financial documents. It replaced a keyword search tool support teams had struggled with for years. I owned the chunking strategy, which cut irrelevant results by 38%, and migrated the vector store from FAISS to Pinecone with zero downtime. I also built LangGraph agents with human escalation, served the pipelines to three internal portals through FastAPI, built evaluation with a 200-question golden set, and mentored two junior developers.`,['techsters']],
@@ -780,7 +780,8 @@ const I=[
  ['agents',['agent','agentic','langgraph','multi-agent','multi agent','supervisor','orchestration','orchestrat','autonomous','tool calling','function calling','mcp','planner'],`Building agents is the core of my current work. At New York Life I design multi-agent LangGraph systems: a supervisor agent breaks each request into subtasks such as document lookup, downstream API calls and answer synthesis, and routes them to specialist agents. They have retry logic, checkpoint-based recovery so a failed step doesn't restart the run, PostgreSQL-backed memory across sessions, human-in-the-loop steps and a model adapter that switches between Claude on AWS Bedrock and Azure OpenAI. Earlier, at Techsters, I built tool-calling agents that escalated to a human when confidence was low. I'm comfortable with supervisor–worker and planner–executor patterns, function calling and MCP.`,['nyl','techsters']],
  ['rag',['rag','retrieval','vector search','vector store','embedding','chunk','semantic search','hybrid search','knowledge base','rerank','re-rank','search'],`I've built retrieval systems end to end. At New York Life I built a RAG platform on Azure AI Search and pgvector with chunking tuned for long policy documents, Azure OpenAI embeddings, hybrid BM25 plus semantic re-ranking and permission-aware metadata filters. At Techsters I built the company's first RAG pipeline over 40,000+ documents, ran chunking experiments across 12 document types that cut irrelevant results by 38%, set up incremental nightly re-indexing, and moved from FAISS to Pinecone with zero downtime.`,['nyl','techsters']],
  ['eval',['evaluat','eval','ragas','langsmith','hallucination','faithfulness','groundedness','quality','golden set','benchmark','testing','pytest'],`I treat evaluation as a release gate. At New York Life every pull request runs RAGAS and LangSmith evaluation, and faithfulness, groundedness, context precision and recall all have to pass a threshold before it can merge. MLflow regression question sets catch known hard cases. At Techsters I built a 200-question golden set with compliance and legal experts and scored relevance, groundedness and completeness before each release. At HSBC I wrote the model evaluation template the risk committee made mandatory.`,['nyl','techsters','hsbc']],
- ['llm',['llm','gpt','openai','claude','anthropic','bedrock','gemini','foundation model','large language model','generative ai','genai','model provider'],`I work with Azure OpenAI (GPT-4 and GPT-4o), Anthropic Claude, AWS Bedrock, Google Gemini on Vertex AI, the OpenAI API and HuggingFace Transformers. At New York Life I integrated Claude through AWS Bedrock into our LangGraph agents, implementing tool calling and tuning prompts for insurance terminology. I also wrote a provider-agnostic adapter so our agents can switch between Azure OpenAI and Bedrock Claude without code changes, which kept us running during Azure incidents.`,['skills','nyl']],
+ ['claude',['claude','anthropic','bedrock'],`Claude is at the center of my main project at New York Life, an internal assistant that helps employees find policy answers. I brought Claude into our LangGraph agents through AWS Bedrock and set up tool calling so it can look things up itself, then refined the prompts until it handled insurance terms properly. I check its answers with RAGAS and LangSmith, and when one is weak I trace it to the search, the prompt or the model and fix it there. I also wrote the adapter that lets us switch between Claude and Azure OpenAI without touching the workflows, and I've earned 23 Anthropic Academy course certificates.`,['nyl','projects','contact']],
+ ['llm',['llm','gpt','openai','gemini','foundation model','large language model','generative ai','genai','model provider'],`I work with Azure OpenAI (GPT-4 and GPT-4o), Anthropic Claude, AWS Bedrock, Google Gemini on Vertex AI, the OpenAI API and HuggingFace Transformers. At New York Life I integrated Claude through AWS Bedrock into our LangGraph agents, implementing tool calling and tuning prompts for insurance terminology. I also wrote a provider-agnostic adapter so our agents can switch between Azure OpenAI and Bedrock Claude without code changes, which kept us running during Azure incidents.`,['skills','nyl']],
  ['prompt',['prompt'],`I'm certified in prompt engineering, and in production I manage prompts like code. I built a shared prompt registry with version history, rollback and A/B testing hooks, so engineers can change prompts in production without a deploy, and every prompt change goes through our evaluation gates.`,['nyl','contact']],
  ['azure',['azure','microsoft cloud','container apps','entra','api management'],`Azure is my main production cloud. I've used Azure OpenAI, Azure AI Search, Azure API Management, Azure Container Apps, Azure Functions, Blob Storage, Azure DevOps and Microsoft Entra ID. My current services run as async FastAPI containers on Azure Container Apps behind API Management, with autoscaling and GitHub Actions deployment.`,['nyl','skills']],
  ['aws',['aws','amazon','lambda','s3','ecs','dynamodb','cloudformation','cloudwatch','api gateway'],`I've used AWS in production: Bedrock to run Anthropic Claude in our agents at New York Life, S3-triggered ingestion pipelines at Techsters, and services on Lambda, ECS, API Gateway, DynamoDB, CloudFormation, CloudWatch and CloudFront.`,['nyl','techsters','skills']],
@@ -877,7 +878,7 @@ const ask=q=>{q=q.trim().slice(0,400);if(!q||busy)return;busy=true;askBtn.disabl
  const words=r.a.split(/(\s+)/);let k=0;const step=Math.max(1,Math.ceil(words.length/70));
  const tick=()=>{k+=step;ans.innerHTML=fmt(words.slice(0,k).join(''));msgs.scrollTop=msgs.scrollHeight;if(k<words.length)setTimeout(tick,16);else done();};setTimeout(tick,220);};
 addMsg('a',`Hi, I'm Bhavani. Ask me anything about my experience, skills, projects or education, and I'll answer from my résumé.<span class="trace">${intents.length} answers · ${docs.length} résumé passages · ready</span>`);
-const sugg=['What fraud models did you build at HSBC?','Tell me about your agent work','Do you have Databricks experience?','Have you led or mentored people?','Which clouds have you deployed on?','What problem does InsurePilot AI solve?','How can I contact you?'];
+const sugg=['How do you use Claude at work?','What fraud models did you build at HSBC?','Tell me about your agent work','Do you have Databricks experience?','Have you led or mentored people?','Which clouds have you deployed on?','What problem does InsurePilot AI solve?','How can I contact you?'];
 $('#sugg').innerHTML=sugg.map(s=>`<button type="button">${esc(s)}</button>`).join('');
 $('#sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent);});
 $('#askf').addEventListener('submit',e=>{e.preventDefault();const v=qIn.value;qIn.value='';ask(v);});
